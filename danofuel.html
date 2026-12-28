@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>DanoFuel</title>
+<meta name="description" content="Registra tus recargas de combustible y expórtalas a la app DanoFuel.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FBFDF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191C1A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%23006C4C'/%3E%3Cpath d='M24 9c6 8 10 13 10 19a10 10 0 0 1-20 0c0-6 4-11 10-19z' fill='%2389F8C7'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --primary: #006C4C; --on-primary: #FFFFFF;
+  --primary-container: #89F8C7; --on-primary-container: #002114;
+  --secondary: #4D6357; --secondary-container: #CFE9D9; --on-secondary-container: #092016;
+  --tertiary: #3D6373;
+  --error: #BA1A1A; --on-error: #FFFFFF; --error-container: #FFDAD6; --on-error-container: #410002;
+  --surface: #FBFDF8; --on-surface: #191C1A; --on-surface-variant: #404944;
+  --card: #EFF4EE; --nav: #EAF1EA; --outline: #6F7973; --outline-variant: #C3CCC5;
+  --inverse: #2E312F; --on-inverse: #F0F1ED;
+  --shadow: 0 1px 3px rgba(0,0,0,.2), 0 4px 10px rgba(0,0,0,.16);
+  --nav-h: 80px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #7DD99A; --on-primary: #00391C;
+    --primary-container: #00522B; --on-primary-container: #99F6B4;
+    --secondary: #B5CCBA; --secondary-container: #374B3D; --on-secondary-container: #D1E8D5;
+    --tertiary: #A3CDDA;
+    --error: #FFB4AB; --on-error: #690005; --error-container: #93000A; --on-error-container: #FFDAD6;
+    --surface: #191C1A; --on-surface: #E1E3DF; --on-surface-variant: #BFC9C1;
+    --card: #232825; --nav: #1F2421; --outline: #89938C; --outline-variant: #3F4944;
+    --inverse: #E1E3DF; --on-inverse: #2E312F;
+    --shadow: 0 1px 3px rgba(0,0,0,.5), 0 4px 10px rgba(0,0,0,.4);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--on-surface);
+  font: 400 16px/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-bottom: calc(var(--nav-h) + var(--safe-b));
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 28px; line-height: 36px; font-weight: 500; }
+h2 { font-size: 20px; line-height: 28px; font-weight: 500; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--tertiary); outline-offset: 2px; }
+.icon {
+  width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.icon.small { width: 16px; height: 16px; }
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.muted { color: var(--on-surface-variant); }
+.small-text { font-size: 14px; line-height: 20px; }
+
+main {
+  max-width: 900px; margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 104px;
+}
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.view:focus { outline: none; }
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 8px 24px; border-radius: 999px; border: 1px solid transparent;
+  background: none; font-weight: 500; font-size: 15px; line-height: 20px;
+}
+.btn.filled { background: var(--primary); color: var(--on-primary); }
+.btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.btn.outlined { border-color: var(--outline); color: var(--primary); }
+.btn.text { color: var(--primary); padding-inline: 16px; }
+.btn.danger { background: var(--error); color: var(--on-error); }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; flex: none;
+  border: 0; border-radius: 50%; background: none; color: var(--on-surface-variant);
+}
+.icon-btn.delete { color: var(--error); }
+@media (hover: hover) {
+  .btn:hover { filter: brightness(.94); }
+  .btn.text:hover, .btn.outlined:hover, .icon-btn:hover {
+    filter: none; background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+}
+.fab {
+  position: fixed; z-index: 5; right: max(16px, calc(50% - 434px));
+  bottom: calc(var(--nav-h) + var(--safe-b) + 16px);
+  width: 60px; height: 60px; border: 0; border-radius: 18px;
+  display: grid; place-items: center;
+  background: var(--primary-container); color: var(--on-primary-container);
+  box-shadow: var(--shadow);
+}
+
+/* Navegación */
+.nav {
+  position: fixed; z-index: 6; inset: auto 0 0; background: var(--nav);
+  padding-bottom: var(--safe-b);
+}
+.nav-inner { max-width: 900px; margin: 0 auto; height: var(--nav-h); display: grid; grid-template-columns: repeat(3, 1fr); }
+.nav button {
+  border: 0; background: none; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; font-size: 13px; line-height: 16px; font-weight: 500;
+  color: var(--on-surface-variant);
+}
+.nav button:focus-visible { outline-offset: -4px; border-radius: 16px; }
+.nav .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.nav [aria-current] { color: var(--on-surface); }
+.nav [aria-current] .pill { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+/* Campos con contorno */
+.field { position: relative; min-width: 0; }
+.field > label {
+  position: absolute; top: -9px; left: 12px; z-index: 1; padding: 0 4px;
+  background: var(--surface); color: var(--on-surface-variant);
+  font-size: 13px; line-height: 18px; max-width: calc(100% - 24px);
+}
+.control { position: relative; }
+.field input, .field select {
+  display: block; width: 100%; min-width: 0; height: 56px; padding: 0 16px; margin: 0;
+  border: 1px solid var(--outline); border-radius: 12px;
+  background: transparent; color: var(--on-surface); font-size: 16px;
+  appearance: none; -webkit-appearance: none;
+}
+.field select { padding-right: 48px; text-overflow: ellipsis; }
+.field select option { background: var(--surface); color: var(--on-surface); }
+.field select + .icon { position: absolute; right: 14px; top: 16px; pointer-events: none; color: var(--on-surface-variant); }
+.field input:focus, .field select:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
+.field:focus-within > label { color: var(--primary); }
+.field [aria-invalid="true"] { border-color: var(--error); }
+.field.bad > label { color: var(--error); }
+.help, .err { font-size: 13px; line-height: 18px; padding: 4px 16px 0; }
+.help { color: var(--on-surface-variant); }
+.err { color: var(--error); }
+.err:empty { display: none; }
+
+/* Tarjetas y avisos */
+.card { background: var(--card); border-radius: 20px; padding: 20px; }
+.card .field > label { background: var(--card); }
+.section { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.notice {
+  display: flex; gap: 12px; padding: 16px; border-radius: 16px; font-size: 14px; line-height: 20px;
+  background: var(--secondary-container); color: var(--on-secondary-container);
+}
+.notice.error { background: var(--error-container); color: var(--on-error-container); }
+.notice > div { min-width: 0; overflow-wrap: anywhere; }
+#banner { margin-bottom: 16px; }
+#banner .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#banner .btn { color: inherit; border-color: currentColor; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.empty { text-align: center; padding: 32px 20px; display: grid; gap: 12px; justify-items: center; }
+.empty > .icon { width: 40px; height: 40px; color: var(--primary); }
+
+/* Inicio */
+.active-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 4px; }
+.active-row .btn { height: 56px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.stat { background: var(--card); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; }
+.stat dt { font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
+.stat dd { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat dd.none { font-size: 16px; font-weight: 400; color: var(--on-surface-variant); }
+.stat .unit { font-size: 14px; font-weight: 400; }
+.stat.hero { grid-column: 1 / -1; background: var(--primary-container); color: var(--on-primary-container); padding: 20px; }
+.stat.hero dt { color: inherit; font-size: 16px; }
+.stat.hero dd { font-size: 48px; line-height: 56px; color: inherit; }
+.stat.hero dd.none { font-size: 24px; line-height: 32px; }
+.stat.hero .unit { font-size: 20px; }
+
+/* Historial */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.load { display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--card); border-radius: 20px; }
+.load .open {
+  border: 0; background: none; text-align: left; border-radius: 20px; padding: 16px 0 16px 16px;
+  display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr);
+}
+.load .icon-btn { margin: 8px 8px 0 0; }
+.load .name { display: block; font-size: 17px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+.load .date { display: block; font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 10px; border-radius: 8px;
+  font-size: 13px; line-height: 18px; font-weight: 500; border: 1px solid var(--outline-variant); color: var(--on-surface-variant);
+}
+.chip.full { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.chip.partial { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+.chip.pending { border-color: var(--tertiary); color: var(--tertiary); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.facts b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.facts .k { display: block; font-size: 13px; line-height: 18px; color: var(--on-surface-variant); }
+
+/* Datos */
+.vehicle { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 56px; }
+.vehicle + .vehicle { border-top: 1px solid var(--outline-variant); }
+.vehicles { gap: 0; }
+.vehicle .name { overflow-wrap: anywhere; }
+.buttons { display: grid; gap: 12px; }
+.result ul { margin: 8px 0 0; padding-left: 20px; max-height: 220px; overflow: auto; }
+
+/* Diálogos */
+dialog {
+  border: 0; padding: 0; background: var(--surface); color: var(--on-surface);
+  border-radius: 28px; width: min(560px, calc(100vw - 32px)); max-width: none; box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgba(0,0,0,.5); }
+.dlg { padding: 24px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.dlg p { overflow-wrap: anywhere; }
+.dlg .end { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+#vehicleDialog h2 { margin-bottom: 4px; }
+#loadDialog form { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
+.bar { display: flex; align-items: center; gap: 4px; padding: 8px 16px 8px 8px; }
+.body { overflow-y: auto; padding: 14px 20px 20px; display: grid; gap: 22px; align-content: start; flex: 1; grid-template-columns: minmax(0, 1fr); }
+.foot { padding: 12px 20px calc(12px + var(--safe-b)); display: grid; border-top: 1px solid var(--outline-variant); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
+.segments { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--outline); border-radius: 999px; overflow: hidden; }
+.segments label { position: relative; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; font-size: 15px; font-weight: 500; text-align: center; cursor: pointer; }
+.segments label + label { border-left: 1px solid var(--outline); }
+.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segments .icon { display: none; width: 18px; height: 18px; }
+.segments label:has(:checked) { background: var(--secondary-container); color: var(--on-secondary-container); }
+.segments label:has(:checked) .icon { display: block; }
+.segments:has(:focus-visible) { outline: 3px solid var(--tertiary); outline-offset: 2px; }
+
+.snack {
+  position: fixed; z-index: 7; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + var(--safe-b) + 88px);
+  width: max-content; max-width: min(560px, calc(100vw - 32px));
+  background: var(--inverse); color: var(--on-inverse); border-radius: 12px;
+  padding: 14px 18px; font-size: 14px; line-height: 20px; box-shadow: var(--shadow); overflow-wrap: anywhere;
+}
+.snack:empty { display: none; }
+
+@media (max-width: 599px) {
+  #loadDialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  #loadDialog form { height: 100%; max-height: none; padding-top: env(safe-area-inset-top, 0px); }
+}
+@media (min-width: 600px) {
+  main { padding-inline: 24px; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter { max-width: 360px; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h13M8 8h3M14 12h2a1 1 0 0 1 1 1v3a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+</svg>
+
+<main>
+  <div id="banner" class="notice error" role="alert" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>
+    <div>
+      <p id="bannerText"></p>
+      <div class="actions" id="bannerActions" hidden>
+        <button type="button" class="btn outlined" id="rawDownload">Descargar copia</button>
+        <button type="button" class="btn outlined" id="rawReset">Empezar de cero</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="view" id="view-inicio" aria-labelledby="t-inicio" tabindex="-1">
+    <header>
+      <h1 id="t-inicio">DanoFuel</h1>
+      <p class="muted">Tu combustible, bajo control</p>
+    </header>
+    <div id="homeEmpty" class="card empty" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-fuel"/></svg>
+      <h2>Agrega tu primer vehículo</h2>
+      <p class="muted">Usa el mismo nombre que tiene en la app Android. También puedes importar un CSV desde Datos.</p>
+      <button type="button" class="btn filled" id="homeAddVehicle"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Agregar vehículo</button>
+    </div>
+    <div id="homeContent" class="section">
+      <div class="active-row">
+        <div class="field">
+          <label for="activeVehicle">Vehículo activo</label>
+          <div class="control"><select id="activeVehicle"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+        </div>
+        <button type="button" class="btn filled" id="homeLoad"><svg class="icon" aria-hidden="true"><use href="#i-fuel"/></svg>Carga</button>
+      </div>
+      <dl class="stats" id="stats"></dl>
+      <p class="muted small-text" id="statsHint">El rendimiento se calcula entre dos tanques llenos, incluidas las cargas parciales intermedias.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-historial" aria-labelledby="t-historial" tabindex="-1" hidden>
+    <h1 id="t-historial">Historial</h1>
+    <div class="field filter">
+      <label for="filterVehicle">Filtrar por vehículo</label>
+      <div class="control"><select id="filterVehicle"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    </div>
+    <div id="historyEmpty" class="card empty" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
+      <h2>Todavía no hay cargas</h2>
+      <p class="muted">Toca el botón “+” para registrar una.</p>
+    </div>
+    <ul class="list" id="history"></ul>
+  </section>
+
+  <section class="view" id="view-datos" aria-labelledby="t-datos" tabindex="-1" hidden>
+    <h1 id="t-datos">Datos</h1>
+    <div class="notice">
+      <svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>
+      <div>Tus datos viven solo en este navegador y se pierden si borras los datos del sitio. Exporta un respaldo con frecuencia.</div>
+    </div>
+
+    <div class="card section">
+      <div>
+        <h2>Vehículos</h2>
+        <p class="muted small-text">El nombre debe coincidir con el de la app Android.</p>
+      </div>
+      <p class="muted" id="vehiclesEmpty">Aún no tienes vehículos.</p>
+      <ul class="list vehicles" id="vehicles"></ul>
+      <div><button type="button" class="btn tonal" id="addVehicle"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Agregar vehículo</button></div>
+    </div>
+
+    <div class="card section">
+      <div>
+        <h2>Exportar CSV</h2>
+        <p class="muted small-text" id="pendingText"></p>
+      </div>
+      <div class="buttons">
+        <button type="button" class="btn filled" id="exportNew"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Exportar nuevas</button>
+        <button type="button" class="btn outlined" id="exportAll"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Exportar todo</button>
+      </div>
+      <p class="muted small-text">“Exportar nuevas” es para pasar tus cargas a la app. “Exportar todo” es un respaldo: si lo importas en la app Android, puede duplicar cargas que ya estaban en ella.</p>
+    </div>
+
+    <div class="card section">
+      <div>
+        <h2>Importar CSV</h2>
+        <p class="muted small-text">Acepta archivos de DanoFuel. Las cargas repetidas se omiten.</p>
+      </div>
+      <div>
+        <button type="button" class="btn tonal" id="importBtn"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Elegir archivo</button>
+        <input type="file" id="importFile" aria-label="Archivo CSV para importar" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain" hidden>
+      </div>
+      <div id="importResult" class="result" role="status"></div>
+    </div>
+  </section>
+</main>
+
+<button type="button" class="fab" id="fab" aria-label="Registrar carga"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+
+<nav class="nav" aria-label="Principal">
+  <div class="nav-inner">
+    <button type="button" data-view="inicio" aria-current="page"><span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>Inicio</button>
+    <button type="button" data-view="historial"><span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>Historial</button>
+    <button type="button" data-view="datos"><span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg></span>Datos</button>
+  </div>
+</nav>
+
+<div class="snack" id="snack" role="status" aria-live="polite"></div>
+
+<dialog id="loadDialog" aria-labelledby="loadTitle">
+  <form id="loadForm" novalidate autocomplete="off">
+    <div class="bar">
+      <button type="button" class="icon-btn" id="loadClose" aria-label="Cerrar sin guardar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <h2 id="loadTitle">Registrar Carga</h2>
+    </div>
+    <div class="body">
+      <div class="notice" id="loadNotice" hidden><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><div id="loadNoticeText"></div></div>
+      <div class="field">
+        <label for="f-vehiculo">Vehículo</label>
+        <div class="control"><select id="f-vehiculo" aria-describedby="e-vehiculo"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+        <div class="err" id="e-vehiculo"></div>
+      </div>
+      <div class="field">
+        <label for="f-fecha">Fecha</label>
+        <input type="date" id="f-fecha" min="2000-01-01" aria-describedby="e-fecha">
+        <div class="err" id="e-fecha"></div>
+      </div>
+      <div class="field">
+        <label for="f-odo">Odómetro (km)</label>
+        <input type="text" id="f-odo" inputmode="numeric" aria-describedby="e-odo">
+        <div class="err" id="e-odo"></div>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="f-litros">Litros<span id="c-litros" hidden> (calculado)</span></label>
+          <input type="text" id="f-litros" inputmode="decimal" aria-describedby="e-litros">
+          <div class="err" id="e-litros"></div>
+        </div>
+        <div class="field">
+          <label for="f-precio">Precio por litro (MXN/L)<span id="c-precio" hidden> (calculado)</span></label>
+          <input type="text" id="f-precio" inputmode="decimal" aria-describedby="e-precio">
+          <div class="err" id="e-precio"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-total">Costo total (MXN)<span id="c-total" hidden> (calculado)</span></label>
+        <input type="text" id="f-total" inputmode="decimal" aria-describedby="e-total h-total">
+        <div class="err" id="e-total"></div>
+        <div class="help" id="h-total">La coma y el punto indican decimales. No uses separador de miles.</div>
+      </div>
+      <fieldset>
+        <legend>Tipo de carga</legend>
+        <div class="segments">
+          <label><input type="radio" name="tipo" value="1" checked><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Tanque lleno</label>
+          <label><input type="radio" name="tipo" value="0"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Carga parcial</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="foot">
+      <div class="err" id="loadError" role="alert"></div>
+      <button type="submit" class="btn filled">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="vehicleDialog" aria-labelledby="vehicleTitle">
+  <form id="vehicleForm" class="dlg" novalidate autocomplete="off">
+    <h2 id="vehicleTitle">Agregar vehículo</h2>
+    <div class="field">
+      <label for="vehicleName">Nombre</label>
+      <input type="text" id="vehicleName" aria-describedby="e-vehicleName h-vehicleName">
+      <div class="err" id="e-vehicleName" role="alert"></div>
+      <div class="help" id="h-vehicleName">Debe coincidir con el nombre en la app Android.</div>
+    </div>
+    <div class="end">
+      <button type="button" class="btn text" id="vehicleCancel">Cancelar</button>
+      <button type="submit" class="btn filled">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <div class="dlg">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText" class="muted"></p>
+    <div class="end">
+      <button type="button" class="btn text" id="confirmNo">Cancelar</button>
+      <button type="button" class="btn" id="confirmYes"></button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* ===== Utilidades ===== */
+const KEY = 'danofuel_web_v1';
+const HEADER = 'vehiculo,fecha,odo_km,litros,precio,total,lleno';
+const MAX_ODO = 1000000;
+const MAX_NUM = 1e9;
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const nameKey = s => s.trim().normalize('NFC').toLocaleLowerCase('es-MX');
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function icon(name, small) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', small ? 'icon small' : 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', '#i-' + name);
+  svg.append(use);
+  return svg;
+}
+
+const nf = (min, max) => new Intl.NumberFormat('es-MX', { minimumFractionDigits: min, maximumFractionDigits: max });
+const fmt2 = nf(2, 2), fmtFlex = nf(0, 3), fmtInt = nf(0, 0);
+const money = n => '$' + fmt2.format(n);
+const dateFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/* Las fechas se guardan como texto yyyy-MM-dd en hora local; nunca pasan por UTC. */
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+function validDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const d = new Date(+m[1], m[2] - 1, +m[3]);
+  return d.getFullYear() === +m[1] && d.getMonth() === m[2] - 1 && d.getDate() === +m[3];
+}
+function showDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return dateFmt.format(new Date(y, m - 1, d));
+}
+
+/* Los decimales se guardan como texto normalizado ("10.0") para exportarlos tal como se capturaron. */
+function parseDecimal(raw, allowComma) {
+  let s = String(raw).trim();
+  if (allowComma) s = s.replace(',', '.');
+  const m = /^(\d*)(?:\.(\d*))?$/.exec(s);
+  if (!m || (!m[1] && !m[2])) return null;
+  const out = (m[1].replace(/^0+(?=\d)/, '') || '0') + (m[2] ? '.' + m[2] : '');
+  return Number(out) <= MAX_NUM ? out : null;
+}
+function round2(n) {
+  const r = Math.round(n * 100 * (1 + Number.EPSILON)) / 100;
+  return r.toFixed(2).replace(/\.?0+$/, '');
+}
+
+/* ===== Estado y almacenamiento ===== */
+const blank = () => ({ version: 1, next: 1, active: null, vehicles: [], loads: [] });
+let state = blank();
+let damagedRaw = null;
+
+function checkState(s) {
+  const fail = () => { throw new Error('formato'); };
+  if (!s || s.version !== 1 || !Number.isInteger(s.next) || !Array.isArray(s.vehicles) || !Array.isArray(s.loads)) fail();
+  const ids = new Set();
+  for (const v of s.vehicles) {
+    if (!v || !Number.isInteger(v.id) || typeof v.name !== 'string') fail();
+    ids.add(v.id);
+  }
+  for (const l of s.loads) {
+    if (!l || !Number.isInteger(l.id) || !ids.has(l.v) || typeof l.fecha !== 'string' || !validDate(l.fecha) ||
+        !Number.isInteger(l.odo) || typeof l.lleno !== 'boolean' ||
+        !['pendiente', 'exportada', 'importada'].includes(l.estado) ||
+        ![l.litros, l.precio, l.total].every(x => typeof x === 'string' && Number(x) > 0)) fail();
+  }
+  if (!ids.has(s.active)) s.active = s.vehicles.length ? s.vehicles[0].id : null;
+  return s;
+}
+
+function showBanner(text, damaged) {
+  $('bannerText').textContent = text;
+  $('bannerActions').hidden = !damaged;
+  $('banner').hidden = false;
+}
+function hideBanner() { $('banner').hidden = true; }
+
+/* Devuelve false si no se pudo leer. Si no hay nada guardado, conserva lo que hay en memoria. */
+function readStorage() {
+  let raw;
+  try {
+    raw = localStorage.getItem(KEY);
+  } catch (e) {
+    showBanner('No se pueden leer los datos: este navegador bloquea el almacenamiento del sitio. Revisa los permisos o sal del modo privado.');
+    return false;
+  }
+  if (raw === null) { damagedRaw = null; return true; }
+  try {
+    state = checkState(JSON.parse(raw));
+    damagedRaw = null;
+    return true;
+  } catch (e) {
+    damagedRaw = raw;
+    showBanner('Los datos guardados están dañados y no se pueden leer. No se han modificado. Descarga una copia antes de empezar de cero.', true);
+    return false;
+  }
+}
+function writeStorage(next) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+    return true;
+  } catch (e) {
+    showBanner('No se pudieron guardar los cambios. El almacenamiento está lleno o bloqueado; exporta un respaldo y libera espacio.');
+    return false;
+  }
+}
+/* Aplica un cambio sobre los datos más recientes (otra pestaña pudo escribir). Si falla el guardado, no cambia nada. */
+function commit(change) {
+  if (!readStorage()) return false;
+  const next = JSON.parse(JSON.stringify(state));
+  change(next);
+  if (!next.vehicles.some(v => v.id === next.active)) next.active = next.vehicles.length ? next.vehicles[0].id : null;
+  if (!writeStorage(next)) return false;
+  state = next;
+  hideBanner();
+  render();
+  return true;
+}
+
+/* ===== Cálculos ===== */
+const byAge = (a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id;
+const vehicleById = id => state.vehicles.find(v => v.id === id);
+const loadsOf = id => state.loads.filter(l => l.v === id).sort(byAge);
+
+function periodsOf(sorted) {
+  const periods = [];
+  let start = null, litros = 0, costo = 0;
+  for (const l of sorted) {
+    if (start) { litros += Number(l.litros); costo += Number(l.total); }
+    if (!l.lleno) continue;
+    if (start) {
+      const distancia = l.odo - start.odo;
+      if (distancia > 0 && litros > 0) periods.push({ endId: l.id, distancia, litros, costo, rendimiento: distancia / litros });
+    }
+    start = l; litros = 0; costo = 0;
+  }
+  return periods;
+}
+function statsOf(id) {
+  const loads = loadsOf(id), periods = periodsOf(loads);
+  const sum = (list, f) => list.reduce((t, x) => t + f(x), 0);
+  const month = today().slice(0, 7);
+  const inMonth = loads.filter(l => l.fecha.startsWith(month));
+  const distancia = sum(periods, p => p.distancia);
+  const has = periods.length > 0, hasMonth = inMonth.length > 0;
+  return {
+    promedio: has ? distancia / sum(periods, p => p.litros) : null,
+    ultimo: has ? periods[periods.length - 1].rendimiento : null,
+    gastoMes: hasMonth ? sum(inMonth, l => Number(l.total)) : null,
+    litrosMes: hasMonth ? sum(inMonth, l => Number(l.litros)) : null,
+    distancia: has ? distancia : null,
+    costoKm: has ? sum(periods, p => p.costo) / distancia : null,
+    precioMes: hasMonth ? sum(inMonth, l => Number(l.precio)) / inMonth.length : null
+  };
+}
+
+/* ===== Dibujo de pantallas ===== */
+let view = 'inicio';
+let filter = '';
+
+function fillSelect(select, options, value) {
+  select.replaceChildren(...options.map(([v, text]) => {
+    const o = el('option', '', text);
+    o.value = v;
+    return o;
+  }));
+  select.value = value;
+}
+const vehicleOptions = () => state.vehicles.map(v => [String(v.id), v.name]);
+
+function render() { renderHome(); renderHistory(); renderData(); }
+
+function renderHome() {
+  const any = state.vehicles.length > 0;
+  $('homeEmpty').hidden = any;
+  $('homeContent').hidden = !any;
+  if (!any) return;
+  fillSelect($('activeVehicle'), vehicleOptions(), String(state.active));
+  const s = statsOf(state.active);
+  const cards = [
+    ['Rendimiento promedio', s.promedio, n => fmt2.format(n), 'km/L'],
+    ['Último rendimiento', s.ultimo, n => fmt2.format(n), 'km/L'],
+    ['Combustible del mes', s.gastoMes, money, 'MXN'],
+    ['Litros del mes', s.litrosMes, n => fmt2.format(n), 'L'],
+    ['Distancia calculada', s.distancia, n => fmtInt.format(n), 'km'],
+    ['Costo promedio por km', s.costoKm, money, 'MXN/km'],
+    ['Precio promedio por litro del mes', s.precioMes, money, 'MXN/L']
+  ];
+  $('stats').replaceChildren(...cards.map(([label, value, format, unit], i) => {
+    const card = el('div', i ? 'stat' : 'stat hero');
+    const dd = el('dd', value === null ? 'none' : '', value === null ? 'Sin datos' : format(value) + ' ');
+    if (value !== null) dd.append(el('span', 'unit', unit));
+    card.append(el('dt', '', label), dd);
+    return card;
+  }));
+  $('statsHint').hidden = s.promedio !== null;
+}
+
+const STATUS = {
+  pendiente: ['Pendiente de exportar', 'clock', 'pending'],
+  exportada: ['Exportada', 'check', ''],
+  importada: ['Importada', 'up', '']
+};
+
+function renderHistory() {
+  if (filter && !vehicleById(Number(filter))) filter = '';
+  fillSelect($('filterVehicle'), [['', 'Todos los vehículos'], ...vehicleOptions()], filter);
+  const yields = new Map();
+  for (const v of state.vehicles) for (const p of periodsOf(loadsOf(v.id))) yields.set(p.endId, p.rendimiento);
+  const loads = state.loads.filter(l => !filter || l.v === Number(filter)).sort((a, b) => byAge(b, a));
+  $('historyEmpty').hidden = loads.length > 0;
+  $('history').replaceChildren(...loads.map(l => {
+    const name = vehicleById(l.v).name;
+    const item = el('li', 'load');
+    const open = el('button', 'open');
+    open.type = 'button';
+    const head = el('span');
+    head.append(el('span', 'sr', 'Editar carga: '), el('span', 'name', name), el('span', 'date', showDate(l.fecha)));
+    const chips = el('span', 'chips');
+    const [text, ic, cls] = STATUS[l.estado];
+    const status = el('span', 'chip ' + cls);
+    status.append(icon(ic, true), el('span', '', text));
+    chips.append(el('span', l.lleno ? 'chip full' : 'chip partial', l.lleno ? 'LLENO' : 'PARCIAL'), status);
+    const facts = el('span', 'facts');
+    const fact = (k, v) => {
+      const f = el('span');
+      f.append(el('span', 'k', k), el('b', '', v));
+      facts.append(f);
+    };
+    fact('Odómetro', fmtInt.format(l.odo) + ' km');
+    fact('Litros', fmtFlex.format(Number(l.litros)) + ' L');
+    fact('Total', money(Number(l.total)));
+    if (yields.has(l.id)) fact('Rendimiento', fmt2.format(yields.get(l.id)) + ' km/L');
+    open.append(head, chips, facts);
+    open.addEventListener('click', () => openLoad(l.id));
+    const del = el('button', 'icon-btn delete');
+    del.type = 'button';
+    del.setAttribute('aria-label', `Eliminar carga de ${name} del ${showDate(l.fecha)}`);
+    del.append(icon('trash'));
+    del.addEventListener('click', () => deleteLoad(l.id));
+    item.append(open, del);
+    return item;
+  }));
+}
+
+function renderData() {
+  $('vehiclesEmpty').hidden = state.vehicles.length > 0;
+  $('vehicles').replaceChildren(...state.vehicles.map(v => {
+    const item = el('li', 'vehicle');
+    const info = el('div');
+    const count = state.loads.filter(l => l.v === v.id).length;
+    info.append(el('div', 'name', v.name), el('div', 'muted small-text', plural(count, 'carga', 'cargas')));
+    const edit = el('button', 'icon-btn');
+    edit.type = 'button';
+    edit.setAttribute('aria-label', 'Editar ' + v.name);
+    edit.append(icon('edit'));
+    edit.addEventListener('click', () => openVehicle(v.id));
+    const del = el('button', 'icon-btn delete');
+    del.type = 'button';
+    del.setAttribute('aria-label', 'Eliminar ' + v.name);
+    del.append(icon('trash'));
+    del.addEventListener('click', () => deleteVehicle(v.id));
+    item.append(info, edit, del);
+    return item;
+  }));
+  const pending = state.loads.filter(l => l.estado === 'pendiente').length;
+  $('pendingText').textContent = pending
+    ? `Tienes ${plural(pending, 'carga pendiente', 'cargas pendientes')} de exportar.`
+    : 'No tienes cargas pendientes de exportar.';
+}
+
+function go(name) {
+  view = name;
+  for (const n of ['inicio', 'historial', 'datos']) $('view-' + n).hidden = n !== name;
+  document.querySelectorAll('.nav button').forEach(b => {
+    if (b.dataset.view === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  $('fab').hidden = name === 'datos';
+  window.scrollTo(0, 0);
+}
+
+/* ===== Mensajes y confirmación ===== */
+let snackTimer;
+function snack(text) {
+  clearTimeout(snackTimer);
+  $('snack').textContent = text;
+  snackTimer = setTimeout(() => { $('snack').textContent = ''; }, Math.max(4000, text.length * 70));
+}
+let answer = null;
+function ask({ title, text, yes, danger }) {
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  $('confirmYes').textContent = yes;
+  $('confirmYes').className = 'btn ' + (danger ? 'danger' : 'filled');
+  $('confirmDialog').showModal();
+  $('confirmNo').focus();
+  return new Promise(resolve => { answer = resolve; });
+}
+function reply(value) {
+  const done = answer;
+  answer = null;
+  if ($('confirmDialog').open) $('confirmDialog').close();
+  if (done) done(value);
+}
+$('confirmYes').addEventListener('click', () => reply(true));
+$('confirmNo').addEventListener('click', () => reply(false));
+$('confirmDialog').addEventListener('close', () => reply(false));
+
+function setError(id, message) {
+  const input = $(id);
+  $('e-' + id.replace(/^f-/, '')).textContent = message || '';
+  if (message) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  input.closest('.field').classList.toggle('bad', Boolean(message));
+}
+
+/* ===== Formulario de carga ===== */
+const FIELDS = ['vehiculo', 'fecha', 'odo', 'litros', 'precio', 'total'];
+const AMOUNTS = ['litros', 'precio', 'total'];
+let editingId = null;
+let calculated = null;
+let session = null;
+
+function markCalculated(name) {
+  calculated = name;
+  for (const n of AMOUNTS) $('c-' + n).hidden = n !== name;
+}
+function openLoad(id) {
+  if (!state.vehicles.length) {
+    snack('Primero agrega un vehículo.');
+    openVehicle(null);
+    return;
+  }
+  const load = id ? state.loads.find(l => l.id === id) : null;
+  if (id && !load) return;
+  editingId = load ? load.id : null;
+  session = null;
+  $('loadTitle').textContent = load ? 'Editar Carga' : 'Registrar Carga';
+  fillSelect($('f-vehiculo'), vehicleOptions(), String(load ? load.v : state.active));
+  $('f-fecha').max = today();
+  $('f-fecha').value = load ? load.fecha : today();
+  $('f-odo').value = load ? load.odo : '';
+  for (const n of AMOUNTS) $('f-' + n).value = load ? load[n] : '';
+  $('loadForm').elements.tipo.value = load && !load.lleno ? '0' : '1';
+  for (const n of FIELDS) setError('f-' + n, '');
+  $('loadError').textContent = '';
+  markCalculated(null);
+  const notes = {
+    exportada: 'Esta carga ya se exportó. Si la cambias, volverá a quedar pendiente y la app podría importarla como una carga adicional.',
+    importada: 'Esta carga fue importada. Tus cambios se guardan aquí, pero no se incluyen en “Exportar nuevas”.'
+  };
+  const note = load && notes[load.estado];
+  $('loadNotice').hidden = !note;
+  $('loadNoticeText').textContent = note || '';
+  $('loadDialog').showModal();
+  document.querySelector('#loadDialog .body').scrollTop = 0;
+  $(load ? 'loadClose' : 'f-odo').focus();
+}
+
+/* Cálculo automático. Qué campo se calcula se decide con los valores que había al empezar a
+   escribir; si se decidiera en cada tecla, escribir "10" con un total de 200 calcularía primero
+   precio = 200 (con el "1") y después sobrescribiría el total con 2000. */
+const PLAN = {
+  litros: [['precio', 'total'], ['total', 'precio']],
+  precio: [['litros', 'total'], ['total', 'litros']],
+  total: [['litros', 'precio'], ['precio', 'litros']]
+};
+const amount = name => {
+  const s = parseDecimal($('f-' + name).value, true);
+  return s !== null && Number(s) > 0 ? Number(s) : null;
+};
+function startSession(field) {
+  const step = PLAN[field].find(([source]) => amount(source) !== null);
+  session = { field, source: step && step[0], target: step && step[1] };
+  if (step) session.before = calculated === step[1] ? '' : $('f-' + step[1]).value;
+}
+function recalc(field) {
+  if (!session || session.field !== field) startSession(field);
+  setError('f-' + field, '');
+  const { source, target, before } = session;
+  if (!target) { if (calculated === field) markCalculated(null); return; }
+  const value = amount(field), other = amount(source);
+  setError('f-' + target, '');
+  if (value === null) {
+    $('f-' + target).value = before;
+    markCalculated(null);
+    return;
+  }
+  const v = { [field]: value, [source]: other };
+  const result = target === 'total' ? v.litros * v.precio : target === 'precio' ? v.total / v.litros : v.total / v.precio;
+  $('f-' + target).value = round2(result);
+  markCalculated(target);
+}
+for (const n of AMOUNTS) {
+  const input = $('f-' + n);
+  input.addEventListener('focus', () => { if (!session || session.field !== n) startSession(n); });
+  input.addEventListener('input', () => recalc(n));
+  /* Al cambiar de app el campo sigue siendo el activo: la sesión de escritura continúa. */
+  input.addEventListener('blur', () => { if (document.activeElement !== input) session = null; });
+}
+for (const n of ['vehiculo', 'fecha', 'odo']) $('f-' + n).addEventListener('input', () => {
+  setError('f-' + n, '');
+  if (n !== 'odo') setError('f-odo', '');
+});
+
+function neighbors(vehicleId, fecha, id) {
+  const me = { fecha, id: id === null ? Infinity : id };
+  let prev = null, next = null;
+  for (const l of loadsOf(vehicleId)) {
+    if (l.id === id) continue;
+    if (byAge(l, me) < 0) prev = l;
+    else { next = l; break; }
+  }
+  return { prev, next };
+}
+function validateLoad() {
+  const errors = {};
+  const v = Number($('f-vehiculo').value);
+  if (!vehicleById(v)) errors.vehiculo = 'Elige un vehículo.';
+
+  const fecha = $('f-fecha').value;
+  if (!validDate(fecha)) errors.fecha = 'Escribe una fecha válida.';
+  else if (fecha > today()) errors.fecha = 'La fecha no puede ser futura.';
+  else if (fecha < '2000-01-01') errors.fecha = 'La fecha debe ser del año 2000 o posterior.';
+
+  const rawOdo = $('f-odo').value.trim();
+  const odo = Number(rawOdo);
+  if (!rawOdo) errors.odo = 'Escribe el odómetro.';
+  else if (!/^\d+$/.test(rawOdo)) errors.odo = 'Usa un número entero, sin comas, puntos ni signos.';
+  else if (odo > MAX_ODO) errors.odo = 'Debe estar entre 0 y 1,000,000 km.';
+  else if (!errors.vehiculo && !errors.fecha) {
+    const { prev, next } = neighbors(v, fecha, editingId);
+    if (prev && odo < prev.odo) errors.odo = `No puede ser menor que ${fmtInt.format(prev.odo)} km, de la carga anterior (${showDate(prev.fecha)}).`;
+    else if (next && odo > next.odo) errors.odo = `No puede ser mayor que ${fmtInt.format(next.odo)} km, de la carga siguiente (${showDate(next.fecha)}).`;
+  }
+
+  const amounts = {};
+  for (const n of AMOUNTS) {
+    const raw = $('f-' + n).value.trim();
+    amounts[n] = parseDecimal(raw, true);
+    if (!raw) errors[n] = 'Escribe un valor.';
+    else if (amounts[n] === null) errors[n] = 'Número no válido.';
+    else if (!(Number(amounts[n]) > 0)) errors[n] = 'Debe ser mayor que cero.';
+  }
+  return { errors, data: { v, fecha, odo, ...amounts, lleno: $('loadForm').elements.tipo.value === '1' } };
+}
+$('loadForm').addEventListener('submit', event => {
+  event.preventDefault();
+  $('loadError').textContent = '';
+  const { errors, data } = validateLoad();
+  for (const n of FIELDS) setError('f-' + n, errors[n]);
+  const first = FIELDS.find(n => errors[n]);
+  if (first) { $('f-' + first).focus(); return; }
+
+  let message = 'Carga guardada.';
+  const ok = commit(s => {
+    if (editingId === null) {
+      s.loads.push({ id: s.next++, ...data, estado: 'pendiente' });
+      return;
+    }
+    const load = s.loads.find(l => l.id === editingId);
+    if (!load) { message = 'Esa carga ya no existe; se eliminó en otra pestaña.'; return; }
+    const changed = Object.keys(data).some(k => load[k] !== data[k]);
+    if (!changed) { message = 'No hubo cambios.'; return; }
+    Object.assign(load, data);
+    if (load.estado === 'exportada') {
+      load.estado = 'pendiente';
+      message = 'Carga guardada y pendiente de exportar otra vez. La app podría importarla como una carga adicional.';
+    }
+  });
+  if (!ok) { $('loadError').textContent = 'No se pudo guardar: el almacenamiento está lleno, bloqueado o dañado.'; return; }
+  $('loadDialog').close();
+  snack(message);
+});
+$('loadClose').addEventListener('click', () => $('loadDialog').close());
+
+async function deleteLoad(id) {
+  const l = state.loads.find(x => x.id === id);
+  if (!l) return;
+  const extra = l.estado === 'pendiente' ? '' : ' Solo se elimina aquí, no en la app Android.';
+  const yes = await ask({
+    title: '¿Eliminar esta carga?',
+    text: `${vehicleById(l.v).name}, ${showDate(l.fecha)}, ${fmtInt.format(l.odo)} km. No se puede deshacer.${extra}`,
+    yes: 'Eliminar', danger: true
+  });
+  if (yes && commit(s => { s.loads = s.loads.filter(x => x.id !== id); })) snack('Carga eliminada.');
+}
+
+/* ===== Vehículos ===== */
+let editingVehicle = null;
+const NEWLINE = /[\r\n\u2028\u2029]/;
+
+function openVehicle(id) {
+  editingVehicle = id;
+  $('vehicleTitle').textContent = id === null ? 'Agregar vehículo' : 'Editar vehículo';
+  $('vehicleName').value = id === null ? '' : vehicleById(id).name;
+  setError('vehicleName', '');
+  $('vehicleDialog').showModal();
+  $('vehicleName').focus();
+}
+$('vehicleName').addEventListener('input', () => setError('vehicleName', ''));
+/* El navegador quita los saltos de línea al pegar; se revisan antes para poder rechazarlos. */
+$('vehicleName').addEventListener('paste', event => {
+  const text = event.clipboardData ? event.clipboardData.getData('text') : '';
+  if (NEWLINE.test(text.trim())) {
+    event.preventDefault();
+    setError('vehicleName', 'El nombre no puede tener saltos de línea.');
+  }
+});
+$('vehicleForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = $('vehicleName').value.trim();
+  const id = editingVehicle;
+  let error = '';
+  if (!name) error = 'Escribe un nombre.';
+  else if (NEWLINE.test(name)) error = 'El nombre no puede tener saltos de línea.';
+  else {
+    const ok = commit(s => {
+      if (s.vehicles.some(v => v.id !== id && nameKey(v.name) === nameKey(name))) { error = 'Ya existe un vehículo con ese nombre.'; return; }
+      if (id === null) s.vehicles.push({ id: s.next++, name });
+      else { const v = s.vehicles.find(x => x.id === id); if (v) v.name = name; }
+    });
+    if (!ok) error = 'No se pudo guardar: el almacenamiento está lleno, bloqueado o dañado.';
+  }
+  if (error) { setError('vehicleName', error); $('vehicleName').focus(); return; }
+  $('vehicleDialog').close();
+  snack(id === null ? 'Vehículo agregado.' : 'Vehículo actualizado.');
+});
+$('vehicleCancel').addEventListener('click', () => $('vehicleDialog').close());
+
+async function deleteVehicle(id) {
+  const v = vehicleById(id);
+  if (!v) return;
+  const blocked = s => s.loads.filter(l => l.v === id).length;
+  const refuse = n => snack(`No se puede eliminar “${v.name}” porque tiene ${plural(n, 'carga', 'cargas')}.`);
+  if (blocked(state)) { refuse(blocked(state)); return; }
+  if (!await ask({ title: '¿Eliminar este vehículo?', text: v.name, yes: 'Eliminar', danger: true })) return;
+  let count = 0;
+  const ok = commit(s => {
+    count = blocked(s);
+    if (!count) s.vehicles = s.vehicles.filter(x => x.id !== id);
+  });
+  if (!ok) return;
+  if (count) refuse(count); else snack('Vehículo eliminado.');
+}
+
+/* ===== CSV ===== */
+const csvText = s => /[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+function toCsv(loads) {
+  const rows = [...loads].sort(byAge).map(l => [
+    csvText(vehicleById(l.v).name), l.fecha.slice(2).replace(/-/g, ''), l.odo, l.litros, l.precio, l.total, l.lleno ? 1 : 0
+  ].join(','));
+  return [HEADER, ...rows].join('\n') + '\n';
+}
+/* Los nombres no admiten saltos de línea, así que cada línea es una fila. Una comilla sin cerrar
+   solo invalida su propia línea y no el resto del archivo. */
+function parseLine(line) {
+  const out = [];
+  let i = 0;
+  for (;;) {
+    let value = '';
+    if (line[i] === '"') {
+      i++;
+      for (;;) {
+        if (i >= line.length) return null;
+        if (line[i] !== '"') { value += line[i++]; continue; }
+        if (line[i + 1] === '"') { value += '"'; i += 2; continue; }
+        i++;
+        break;
+      }
+      if (i < line.length && line[i] !== ',') return null;
+    } else {
+      while (i < line.length && line[i] !== ',') value += line[i++];
+    }
+    out.push(value);
+    if (i >= line.length) return out;
+    i++;
+  }
+}
+function parseRow(line) {
+  const f = parseLine(line);
+  if (!f) return { error: 'comillas mal cerradas' };
+  if (f.length !== 7) return { error: `tiene ${plural(f.length, 'columna', 'columnas')} en lugar de 7` };
+  const name = f[0].trim();
+  const [fechaRaw, odoRaw, litrosRaw, precioRaw, totalRaw, llenoRaw] = f.slice(1).map(x => x.trim());
+  if (!name || NEWLINE.test(name)) return { error: 'nombre de vehículo no válido' };
+  const m = /^(\d{2})(\d{2})(\d{2})$/.exec(fechaRaw);
+  const fecha = m ? `20${m[1]}-${m[2]}-${m[3]}` : '';
+  if (!validDate(fecha)) return { error: 'fecha no válida' };
+  if (fecha > today()) return { error: 'fecha futura' };
+  const odo = Number(odoRaw);
+  if (!/^\d+$/.test(odoRaw) || odo > MAX_ODO) return { error: 'odómetro no válido' };
+  const amounts = {};
+  for (const [key, raw] of [['litros', litrosRaw], ['precio', precioRaw], ['total', totalRaw]]) {
+    amounts[key] = parseDecimal(raw, false);
+    if (amounts[key] === null || !(Number(amounts[key]) > 0)) return { error: `${key} no válido` };
+  }
+  if (llenoRaw !== '0' && llenoRaw !== '1') return { error: 'lleno debe ser 0 o 1' };
+  return { name, data: { fecha, odo, ...amounts, lleno: llenoRaw === '1' } };
+}
+
+function download(text, filename, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = el('a');
+  a.href = url;
+  a.download = filename;
+  a.hidden = true;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function downloadCsv(loads) {
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  try {
+    download(toCsv(loads), `danofuel_cargas_${stamp}.csv`, 'text/csv;charset=utf-8');
+    return true;
+  } catch (e) {
+    snack('No se pudo iniciar la descarga.');
+    return false;
+  }
+}
+$('exportNew').addEventListener('click', () => {
+  if (!damagedRaw && readStorage()) render();
+  const loads = state.loads.filter(l => l.estado === 'pendiente');
+  if (!loads.length) { snack('No hay cargas nuevas para exportar.'); return; }
+  if (!downloadCsv(loads)) return;
+  const ids = new Set(loads.map(l => l.id));
+  if (commit(s => { for (const l of s.loads) if (ids.has(l.id)) l.estado = 'exportada'; })) {
+    snack(`Descarga iniciada: ${plural(loads.length, 'carga nueva', 'cargas nuevas')}.`);
+  } else {
+    snack('El archivo se descargó, pero no se pudieron marcar las cargas como exportadas.');
+  }
+});
+$('exportAll').addEventListener('click', async () => {
+  if (!state.loads.length) { snack('No hay cargas para exportar.'); return; }
+  const yes = await ask({
+    title: 'Exportar todo',
+    text: `Se descargará un respaldo con ${plural(state.loads.length, 'carga', 'cargas')}. Si lo importas en la app Android, puede duplicar cargas que ya estaban en ella. Las cargas pendientes seguirán pendientes.`,
+    yes: 'Exportar respaldo'
+  });
+  if (yes && downloadCsv(state.loads)) snack('Descarga del respaldo iniciada.');
+});
+
+function importCsv(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const header = parseLine(lines[0]);
+  if (!header || header.join(',').trim() !== HEADER) return { fatal: `El encabezado no es válido. La primera línea debe ser: ${HEADER}` };
+  const result = { added: 0, duplicates: [], invalid: [], vehicles: 0, disorder: 0 };
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const row = parseRow(lines[i]);
+    if (row.error) result.invalid.push([i + 1, row.error]); else rows.push([i + 1, row]);
+  }
+  if (!rows.length) return result;
+  const touched = new Set();
+  const ok = commit(s => {
+    const vehicles = new Map(s.vehicles.map(v => [nameKey(v.name), v.id]));
+    const dupKey = (v, d) => `${v}|${d.fecha}|${d.odo}`;
+    const seen = new Set(s.loads.map(l => dupKey(l.v, l)));
+    for (const [line, { name, data }] of rows) {
+      let v = vehicles.get(nameKey(name));
+      if (v === undefined) {
+        v = s.next++;
+        s.vehicles.push({ id: v, name });
+        vehicles.set(nameKey(name), v);
+        result.vehicles++;
+      }
+      const key = dupKey(v, data);
+      if (seen.has(key)) { result.duplicates.push(line); continue; }
+      seen.add(key);
+      s.loads.push({ id: s.next++, v, ...data, estado: 'importada' });
+      touched.add(v);
+      result.added++;
+    }
+  });
+  if (!ok) return { fatal: 'No se importó nada porque no se pudieron guardar los datos.' };
+  for (const v of touched) loadsOf(v).forEach((l, i, all) => { if (i && l.odo < all[i - 1].odo) result.disorder++; });
+  return result;
+}
+function showImport(r) {
+  const box = $('importResult');
+  if (r.fatal) {
+    const notice = el('div', 'notice error');
+    notice.append(icon('warn'), el('div', '', r.fatal));
+    box.replaceChildren(notice);
+    return;
+  }
+  const body = el('div');
+  body.append(el('strong', '', 'Importación terminada'));
+  const list = el('ul');
+  const add = text => list.append(el('li', '', text));
+  add(`Importadas: ${r.added}`);
+  add(`Duplicadas: ${r.duplicates.length}` + (r.duplicates.length ? ` (${r.duplicates.length === 1 ? 'línea' : 'líneas'} ${r.duplicates.join(', ')})` : ''));
+  add(`Inválidas: ${r.invalid.length}`);
+  for (const [line, why] of r.invalid) add(`Línea ${line}: ${why}`);
+  if (r.vehicles) add(`Vehículos creados: ${r.vehicles}`);
+  body.append(list);
+  if (r.disorder) body.append(el('p', '', `Atención: ${plural(r.disorder, 'carga tiene', 'cargas tienen')} un odómetro menor que el de la carga anterior. Revísalas en Historial.`));
+  const notice = el('div', 'notice');
+  notice.append(icon('check'), body);
+  box.replaceChildren(notice);
+}
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async () => {
+  const file = $('importFile').files[0];
+  if (!file) return;
+  $('importResult').replaceChildren();
+  let result;
+  try {
+    const bytes = await file.arrayBuffer();
+    try {
+      result = importCsv(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+      result = { fatal: 'El archivo no está en UTF-8. Vuelve a exportarlo desde DanoFuel.' };
+    }
+  } catch (e) {
+    result = { fatal: 'No se pudo leer el archivo.' };
+  }
+  $('importFile').value = '';
+  showImport(result);
+});
+
+/* ===== Eventos generales ===== */
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+$('fab').addEventListener('click', () => openLoad(null));
+$('homeLoad').addEventListener('click', () => openLoad(null));
+$('homeAddVehicle').addEventListener('click', () => openVehicle(null));
+$('addVehicle').addEventListener('click', () => openVehicle(null));
+$('activeVehicle').addEventListener('change', event => {
+  const id = Number(event.target.value);
+  if (!commit(s => { s.active = id; })) renderHome();
+});
+$('filterVehicle').addEventListener('change', event => { filter = event.target.value; renderHistory(); });
+$('rawDownload').addEventListener('click', () => {
+  if (damagedRaw !== null) download(damagedRaw, 'danofuel_datos_danados.json', 'application/json');
+});
+$('rawReset').addEventListener('click', async () => {
+  const yes = await ask({ title: '¿Empezar de cero?', text: 'Se borrarán los datos dañados de este navegador. No se puede deshacer.', yes: 'Borrar y empezar', danger: true });
+  if (!yes) return;
+  const next = blank();
+  if (writeStorage(next)) { state = next; damagedRaw = null; hideBanner(); render(); }
+});
+window.addEventListener('storage', event => {
+  if (event.key === KEY && event.newValue !== null && readStorage()) { hideBanner(); render(); }
+});
+/* Al volver a la app puede haber cambiado el día o el mes. */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHome(); });
+
+readStorage();
+render();
+})();
+</script>
+</body>
+</html>
