@@ -7,23 +7,30 @@
 <title>DanoFuel</title>
 <meta name="description" content="Registra tus recargas de combustible y expórtalas a la app DanoFuel.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FBFDF8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191C1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F5F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111412" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%23006C4C'/%3E%3Cpath d='M24 9c6 8 10 13 10 19a10 10 0 0 1-20 0c0-6 4-11 10-19z' fill='%2389F8C7'/%3E%3C/svg%3E">
 <style>
+/* ===== Tokens ===== */
 :root {
   color-scheme: light dark;
   --primary: #006C4C; --on-primary: #FFFFFF;
   --primary-container: #89F8C7; --on-primary-container: #002114;
   --secondary: #4D6357; --secondary-container: #CFE9D9; --on-secondary-container: #092016;
   --tertiary: #3D6373;
+  --success: #006C4C; --warning: #7A5200; --warning-container: #FFE9BF; --on-warning-container: #2A1B00;
   --error: #BA1A1A; --on-error: #FFFFFF; --error-container: #FFDAD6; --on-error-container: #410002;
-  --surface: #FBFDF8; --on-surface: #191C1A; --on-surface-variant: #404944;
-  --card: #EFF4EE; --nav: #EAF1EA; --outline: #6F7973; --outline-variant: #C3CCC5;
-  --inverse: #2E312F; --on-inverse: #F0F1ED;
-  --shadow: 0 1px 3px rgba(0,0,0,.2), 0 4px 10px rgba(0,0,0,.16);
-  --nav-h: 80px;
-  --safe-b: env(safe-area-inset-bottom, 0px);
+  --bg: #F2F5F1; --surface: #FFFFFF; --surface-2: #E7ECE6; --on-surface: #191C1A; --on-surface-variant: #505A54;
+  --outline: #7B857F; --outline-variant: #DDE3DD;
+  --inverse: #2E312F; --on-inverse: #F0F1ED; --inverse-action: #7DD99A;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --r-s: 10px; --r-m: 14px; --r-l: 18px; --r-xl: 24px;
+  --shadow: 0 1px 2px rgba(20,40,30,.05), 0 2px 8px rgba(20,40,30,.04);
+  --shadow-up: 0 8px 28px rgba(0,0,0,.22);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
+  --nav-h: 56px; --kb: 0px;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -31,226 +38,208 @@
     --primary-container: #00522B; --on-primary-container: #99F6B4;
     --secondary: #B5CCBA; --secondary-container: #374B3D; --on-secondary-container: #D1E8D5;
     --tertiary: #A3CDDA;
+    --success: #7DD99A; --warning: #F2C265; --warning-container: #4A3400; --on-warning-container: #FFE3AE;
     --error: #FFB4AB; --on-error: #690005; --error-container: #93000A; --on-error-container: #FFDAD6;
-    --surface: #191C1A; --on-surface: #E1E3DF; --on-surface-variant: #BFC9C1;
-    --card: #232825; --nav: #1F2421; --outline: #89938C; --outline-variant: #3F4944;
-    --inverse: #E1E3DF; --on-inverse: #2E312F;
-    --shadow: 0 1px 3px rgba(0,0,0,.5), 0 4px 10px rgba(0,0,0,.4);
+    --bg: #111412; --surface: #1B1F1C; --surface-2: #282E2A; --on-surface: #E1E3DF; --on-surface-variant: #B0BAB3;
+    --outline: #89938C; --outline-variant: #323935;
+    --inverse: #E1E3DF; --on-inverse: #2E312F; --inverse-action: #006C4C;
+    --shadow: none; --shadow-up: 0 8px 28px rgba(0,0,0,.6);
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--surface); color: var(--on-surface);
-  font: 400 16px/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
-  padding-bottom: calc(var(--nav-h) + var(--safe-b));
-}
-h1, h2, h3, p { margin: 0; }
-h1 { font-size: 28px; line-height: 36px; font-weight: 500; }
-h2 { font-size: 20px; line-height: 28px; font-weight: 500; }
-button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--on-surface); font: 400 16px/1.4 var(--font); }
+h1, h2, h3, p, dl, dd, ul, table { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.3px; }
+h2 { font-size: 17px; line-height: 22px; font-weight: 600; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; padding: 0; background: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--tertiary); outline-offset: 2px; }
-.icon {
-  width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
-  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-}
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .icon.small { width: 16px; height: 16px; }
-.sr {
-  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
-  clip-path: inset(50%); white-space: nowrap;
-}
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--on-surface-variant); }
-.small-text { font-size: 14px; line-height: 20px; }
+.small-text { font-size: 14px; line-height: 19px; }
+.num { font-variant-numeric: tabular-nums; }
 
-main {
-  max-width: 900px; margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 104px;
-}
-.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+main { max-width: 900px; margin: 0 auto; padding: calc(var(--safe-t) + 10px) calc(16px + var(--safe-r)) calc(var(--nav-h) + var(--safe-b) + 88px) calc(16px + var(--safe-l)); }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .view:focus { outline: none; }
+.view > header { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
-/* Botones */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 8px 24px; border-radius: 999px; border: 1px solid transparent;
-  background: none; font-weight: 500; font-size: 15px; line-height: 20px;
-}
+/* ===== Controles ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 18px; border-radius: var(--r-m); border: 1px solid transparent; font-weight: 600; font-size: 15px; line-height: 20px; text-align: center; }
 .btn.filled { background: var(--primary); color: var(--on-primary); }
-.btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.btn.tonal { background: var(--surface-2); }
 .btn.outlined { border-color: var(--outline); color: var(--primary); }
-.btn.text { color: var(--primary); padding-inline: 16px; }
+.btn.text { color: var(--primary); padding-inline: 12px; }
 .btn.danger { background: var(--error); color: var(--on-error); }
-.icon-btn {
-  display: inline-grid; place-items: center; width: 48px; height: 48px; flex: none;
-  border: 0; border-radius: 50%; background: none; color: var(--on-surface-variant);
-}
+.btn.danger-text { background: var(--surface-2); color: var(--error); }
+.btn:disabled { opacity: .5; cursor: default; }
+.icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; color: var(--on-surface-variant); }
 .icon-btn.delete { color: var(--error); }
 @media (hover: hover) {
-  .btn:hover { filter: brightness(.94); }
-  .btn.text:hover, .btn.outlined:hover, .icon-btn:hover {
-    filter: none; background: color-mix(in srgb, currentColor 9%, transparent);
-  }
+  .btn:not(:disabled):hover, .fab:hover { filter: brightness(.95); }
+  .icon-btn:hover { background: var(--surface-2); }
 }
-.fab {
-  position: fixed; z-index: 5; right: max(16px, calc(50% - 434px));
-  bottom: calc(var(--nav-h) + var(--safe-b) + 16px);
-  width: 60px; height: 60px; border: 0; border-radius: 18px;
-  display: grid; place-items: center;
-  background: var(--primary-container); color: var(--on-primary-container);
-  box-shadow: var(--shadow);
-}
+.fab { position: fixed; z-index: 5; right: max(calc(16px + var(--safe-r)), calc(50% - 434px)); bottom: calc(var(--nav-h) + var(--safe-b) + 14px); min-width: 56px; height: 56px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-up); font-weight: 600; }
+.fab .icon { width: 26px; height: 26px; stroke-width: 2.2; }
+.fab.wide { padding: 0 22px 0 16px; }
+.fab:not(.wide) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Navegación */
-.nav {
-  position: fixed; z-index: 6; inset: auto 0 0; background: var(--nav);
-  padding-bottom: var(--safe-b);
-}
-.nav-inner { max-width: 900px; margin: 0 auto; height: var(--nav-h); display: grid; grid-template-columns: repeat(3, 1fr); }
-.nav button {
-  border: 0; background: none; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 4px; font-size: 13px; line-height: 16px; font-weight: 500;
-  color: var(--on-surface-variant);
-}
-.nav button:focus-visible { outline-offset: -4px; border-radius: 16px; }
-.nav .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
-.nav [aria-current] { color: var(--on-surface); }
-.nav [aria-current] .pill { background: var(--secondary-container); color: var(--on-secondary-container); }
+.nav { position: fixed; z-index: 6; inset: auto 0 0; background: var(--surface); border-top: 1px solid var(--outline-variant); padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); }
+.nav-inner { max-width: 900px; margin: 0 auto; height: var(--nav-h); display: grid; grid-template-columns: repeat(4, 1fr); }
+.nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; line-height: 13px; font-weight: 500; color: var(--on-surface-variant); }
+.nav button:focus-visible { outline-offset: -4px; border-radius: var(--r-m); }
+.nav [aria-current] { color: var(--primary); font-weight: 700; }
+.nav [aria-current] .icon { stroke-width: 2.4; }
 
-/* Campos con contorno */
-.field { position: relative; min-width: 0; }
-.field > label {
-  position: absolute; top: -9px; left: 12px; z-index: 1; padding: 0 4px;
-  background: var(--surface); color: var(--on-surface-variant);
-  font-size: 13px; line-height: 18px; max-width: calc(100% - 24px);
-}
+.vehicle-pick { position: relative; min-width: 0; }
+.vehicle-pick select { display: block; width: 100%; height: 46px; padding: 0 40px 0 14px; border: 0; border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow); font-weight: 600; text-overflow: ellipsis; appearance: none; -webkit-appearance: none; }
+.vehicle-pick .icon, .field select + .icon { position: absolute; right: 12px; top: 12px; pointer-events: none; color: var(--on-surface-variant); }
+select option { background: var(--surface); color: var(--on-surface); }
+
+.field { min-width: 0; }
+.field > label, .label { display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--on-surface-variant); margin-bottom: 4px; white-space: nowrap; }
+.field > label span { font-weight: 500; color: var(--primary); }
 .control { position: relative; }
-.field input, .field select {
-  display: block; width: 100%; min-width: 0; height: 56px; padding: 0 16px; margin: 0;
-  border: 1px solid var(--outline); border-radius: 12px;
-  background: transparent; color: var(--on-surface); font-size: 16px;
-  appearance: none; -webkit-appearance: none;
-}
-.field select { padding-right: 48px; text-overflow: ellipsis; }
-.field select option { background: var(--surface); color: var(--on-surface); }
-.field select + .icon { position: absolute; right: 14px; top: 16px; pointer-events: none; color: var(--on-surface-variant); }
-.field input:focus, .field select:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
-.field:focus-within > label { color: var(--primary); }
+.field input, .field select, .field textarea { display: block; width: 100%; min-width: 0; height: 48px; padding: 0 12px; margin: 0; border: 1px solid var(--outline); border-radius: var(--r-s); background: var(--surface); font-size: 17px; appearance: none; -webkit-appearance: none; }
+.field textarea { height: auto; min-height: 48px; padding: 11px 12px; line-height: 24px; resize: vertical; }
+.field select { padding-right: 38px; text-overflow: ellipsis; }
+.field select + .icon { top: 13px; right: 10px; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
 .field [aria-invalid="true"] { border-color: var(--error); }
 .field.bad > label { color: var(--error); }
-.help, .err { font-size: 13px; line-height: 18px; padding: 4px 16px 0; }
-.help { color: var(--on-surface-variant); }
-.err { color: var(--error); }
-.err:empty { display: none; }
+.help, .err { font-size: 13px; line-height: 17px; padding-top: 4px; }
+.help { color: var(--on-surface-variant); } .help.warn { color: var(--warning); }
+.err { color: var(--error); font-weight: 500; }
+.err:empty, .help:empty { display: none; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.pair.odo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } legend { padding: 0; }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--surface-2); border-radius: var(--r-m); padding: 3px; }
+.segments label { position: relative; min-height: 44px; margin: -3px 0; padding: 3px 0; display: grid; font-size: 14px; font-weight: 500; text-align: center; cursor: pointer; }
+.segments label > span { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 11px; padding: 0 4px; }
+.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segments .icon { display: none; width: 17px; height: 17px; stroke-width: 2.6; color: var(--primary); }
+.segments label:has(:checked) > span { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.2); font-weight: 600; }
+.segments label:has(:checked) .icon { display: block; }
+.segments label:has(:focus-visible) > span { outline: 3px solid var(--tertiary); }
 
-/* Tarjetas y avisos */
-.card { background: var(--card); border-radius: 20px; padding: 20px; }
-.card .field > label { background: var(--card); }
-.section { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-.notice {
-  display: flex; gap: 12px; padding: 16px; border-radius: 16px; font-size: 14px; line-height: 20px;
-  background: var(--secondary-container); color: var(--on-secondary-container);
-}
+/* ===== Superficies ===== */
+.card { background: var(--surface); border-radius: var(--r-l); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.section { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.group-title { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--on-surface-variant); padding: 4px 4px 0; }
+.notice { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r-m); font-size: 14px; line-height: 19px; background: var(--warning-container); color: var(--on-warning-container); }
+.notice.ok { background: var(--secondary-container); color: var(--on-secondary-container); }
 .notice.error { background: var(--error-container); color: var(--on-error-container); }
 .notice > div { min-width: 0; overflow-wrap: anywhere; }
-#banner { margin-bottom: 16px; }
-#banner .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-#banner .btn { color: inherit; border-color: currentColor; }
-.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.empty { text-align: center; padding: 32px 20px; display: grid; gap: 12px; justify-items: center; }
-.empty > .icon { width: 40px; height: 40px; color: var(--primary); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.notice .btn { color: inherit; border-color: currentColor; background: none; padding-inline: 12px; font-size: 14px; }
+#banner { margin-bottom: 14px; }
+.empty { text-align: center; padding: 28px 20px; display: grid; gap: 10px; justify-items: center; }
+.empty > .icon { width: 36px; height: 36px; color: var(--primary); }
+.rows { background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); overflow: hidden; }
+.rows > li + li, .kv > div + div { border-top: 1px solid var(--outline-variant); }
+.kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 0; }
+.kv > div:first-child { padding-top: 0; } .kv > div:last-child { padding-bottom: 0; }
+.kv > div > * { min-width: 0; } .kv dt { overflow-wrap: anywhere; } .kv dd { flex: none; max-width: 68%; }
+.kv dt { color: var(--on-surface-variant); font-size: 15px; } .kv dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kv small { display: block; font-weight: 400; font-size: 13px; line-height: 17px; color: var(--on-surface-variant); }
 
-/* Inicio */
-.active-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 4px; }
-.active-row .btn { height: 56px; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.stat { background: var(--card); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; }
-.stat dt { font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
-.stat dd { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.stat dd.none { font-size: 16px; font-weight: 400; color: var(--on-surface-variant); }
-.stat .unit { font-size: 14px; font-weight: 400; }
-.stat.hero { grid-column: 1 / -1; background: var(--primary-container); color: var(--on-primary-container); padding: 20px; }
-.stat.hero dt { color: inherit; font-size: 16px; }
-.stat.hero dd { font-size: 48px; line-height: 56px; color: inherit; }
-.stat.hero dd.none { font-size: 24px; line-height: 32px; }
-.stat.hero .unit { font-size: 20px; }
+/* ===== Inicio ===== */
+.hero { background: var(--primary-container); color: var(--on-primary-container); border-radius: var(--r-xl); padding: 16px 18px; }
+.hero dl { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: end; }
+.hero dt { font-size: 14px; line-height: 18px; font-weight: 500; }
+.hero dd { font-weight: 700; font-size: 30px; line-height: 38px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.hero div:first-child dd { font-size: 44px; line-height: 50px; letter-spacing: -1.2px; }
+.hero .unit { line-height: 18px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.hero dd.none { font-size: 18px !important; line-height: 30px !important; letter-spacing: 0 !important; font-weight: 500; }
+.compare { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 19px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); margin-top: 12px; padding-top: 10px; }
+.compare .icon { width: 18px; height: 18px; margin-top: 1px; stroke-width: 2.4; }
+.trio { display: grid; grid-template-columns: repeat(3, auto); gap: 0; }
+.trio dd { white-space: nowrap; }
+.trio > div { min-width: min-content; padding: 0 10px; } .trio > div:first-child { padding-left: 0; } .trio > div + div { border-left: 1px solid var(--outline-variant); }
+.trio dt, .duo dt { font-size: 13px; line-height: 17px; color: var(--on-surface-variant); }
+.trio dd, .duo dd { font-size: 17px; line-height: 25px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.trio small, .duo small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--on-surface-variant); }
+.trio dd.none, .duo dd.none { font-size: 15px; font-weight: 400; color: var(--on-surface-variant); }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .duo > div + div { padding-left: 14px; border-left: 1px solid var(--outline-variant); }
 
-/* Historial */
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-.load { display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--card); border-radius: 20px; }
-.load .open {
-  border: 0; background: none; text-align: left; border-radius: 20px; padding: 16px 0 16px 16px;
-  display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr);
+/* ===== Análisis ===== */
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.chart-head b { font-size: 20px; line-height: 26px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-head b small { font-size: 13px; font-weight: 500; }
+.read { min-height: 34px; font-size: 13px; line-height: 17px; color: var(--on-surface-variant); margin-top: 2px; } .read b { color: var(--on-surface); }
+.plot { display: block; width: 100%; touch-action: pan-y; border-radius: 6px; cursor: pointer; overflow: visible; }
+.plot text { font-size: 12px; fill: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.plot .grid { stroke: var(--outline-variant); stroke-width: 1; }
+.plot .line { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot .dot { fill: var(--primary); stroke: var(--surface); stroke-width: 2; } .plot .dot.raw { fill: var(--surface); stroke: var(--outline); stroke-width: 1.6; }
+.plot .odd { fill: var(--surface); stroke: var(--warning); stroke-width: 2.4; }
+.plot .bar { fill: var(--primary); } .plot .bar.now { fill: color-mix(in srgb, var(--primary) 35%, var(--surface)); stroke: var(--primary); stroke-width: 1.4; stroke-dasharray: 3 2; }
+.plot .cursor { stroke: var(--on-surface); stroke-width: 1; opacity: .45; } .plot .focus { fill: none; stroke: var(--on-surface); stroke-width: 2; }
+.plot .ref { stroke: var(--on-surface-variant); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--on-surface-variant); } .legend span { display: inline-flex; gap: 6px; align-items: center; } .legend svg { width: 18px; height: 12px; }
+details > summary { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--primary); cursor: pointer; list-style: none; gap: 4px; }
+details > summary::-webkit-details-marker { display: none; } details[open] > summary .icon { rotate: 180deg; }
+.card > details { margin-bottom: -10px; } .card > details[open] { margin-bottom: 0; }
+.table { max-height: 260px; overflow: auto; } table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--on-surface-variant); font-size: 13px; } th, td { padding: 6px 4px; border-bottom: 1px solid var(--outline-variant); } th:last-child, td:last-child { text-align: right; }
+.obs li { display: flex; gap: 10px; padding: 10px 0; font-size: 15px; line-height: 20px; } .obs li + li { border-top: 1px solid var(--outline-variant); } .obs li:first-child { padding-top: 0; } .obs li:last-child { padding-bottom: 0; }
+.obs .icon { color: var(--on-surface-variant); margin-top: -1px; } .obs .warn { color: var(--warning); } .obs small { display: block; font-size: 13px; line-height: 18px; color: var(--on-surface-variant); }
+.tagline { display: inline-block; font-size: 12px; line-height: 18px; font-weight: 700; padding: 1px 8px; border-radius: 9px; background: var(--warning-container); color: var(--on-warning-container); }
+
+/* ===== Historial ===== */
+.search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.search .control > .icon { position: absolute; left: 11px; top: 12px; color: var(--on-surface-variant); }
+.search input { width: 100%; height: 46px; border: 0; border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow); padding: 0 12px 0 40px; font-size: 16px; appearance: none; -webkit-appearance: none; }
+.search .btn { background: var(--surface); box-shadow: var(--shadow); padding-inline: 14px; }
+.search .btn.on { background: var(--secondary-container); color: var(--on-secondary-container); }
+.load { width: 100%; min-height: 60px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 14px; text-align: left; }
+.load:focus-visible { outline-offset: -3px; border-radius: var(--r-l); }
+.load .a { font-weight: 600; line-height: 21px; overflow-wrap: anywhere; } .load .b { font-size: 14px; line-height: 19px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.load .r { text-align: right; font-weight: 600; line-height: 21px; font-variant-numeric: tabular-nums; }
+.load .st { display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; font-size: 13px; line-height: 19px; color: var(--on-surface-variant); } .load .st.pending { color: var(--tertiary); font-weight: 600; } .load .st .icon { width: 14px; height: 14px; }
+.month { display: grid; gap: 6px; }
+
+/* ===== Datos ===== */
+.vehicle { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 56px; padding: 6px 4px 6px 14px; } .vehicle b { font-weight: 600; overflow-wrap: anywhere; }
+.copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 6px 8px 14px; min-height: 56px; }
+.buttons { display: grid; gap: 8px; }
+.result ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; max-height: 220px; overflow: auto; }
+.result:empty { display: none; }
+
+/* ===== Hojas y diálogos ===== */
+dialog { border: 0; padding: 0; background: var(--bg); color: var(--on-surface); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+.sheet { position: fixed; inset: auto 0 var(--kb); margin: 0 auto; width: 100%; max-width: 540px; max-height: calc(100dvh - var(--safe-t) - var(--kb) - 10px); border-radius: var(--r-xl) var(--r-xl) 0 0; overflow: hidden; box-shadow: var(--shadow-up); }
+.sheet[open] { display: flex; flex-direction: column; } .sheet > form { display: flex; flex-direction: column; min-height: 0; }
+.bar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--outline-variant); } .bar h2 { text-align: center; } .bar > :last-child { justify-self: end; } .bar > :first-child { justify-self: start; }
+.body { overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; display: grid; gap: 13px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.body.last { padding-bottom: calc(20px + var(--safe-b)); }
+.foot { flex: none; display: grid; gap: 6px; padding: 10px 16px calc(10px + var(--safe-b)); border-top: 1px solid var(--outline-variant); }
+#confirmDialog { width: min(330px, calc(100vw - 32px)); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-up); }
+.dlg { padding: 20px; display: grid; gap: 8px; } .dlg p { font-size: 15px; overflow-wrap: anywhere; white-space: pre-line; } .dlg .end { display: grid; gap: 8px; margin-top: 8px; }
+.big { font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.note-text { white-space: pre-line; overflow-wrap: anywhere; }
+
+.snack { position: fixed; z-index: 7; left: 16px; right: 16px; margin: 0 auto; bottom: calc(var(--nav-h) + var(--safe-b) + 80px); width: fit-content; max-width: 520px; display: flex; align-items: center; gap: 6px; background: var(--inverse); color: var(--on-inverse); border-radius: var(--r-m); padding: 6px 16px; min-height: 46px; font-size: 15px; line-height: 20px; box-shadow: var(--shadow-up); }
+.snack > span { white-space: pre-line; overflow-wrap: anywhere; padding: 6px 0; }
+.snack button { min-height: 44px; padding: 0 8px; margin-right: -8px; font-weight: 700; color: var(--inverse-action); }
+
+@media (max-width: 359px) { .hero div:first-child dd { font-size: 33px; } .hero dd { font-size: 24px; } .hero .unit { font-size: 12px; } #range label { font-size: 13px; } .field input[type=date] { padding: 0 8px; font-size: 16px; } .trio > div { padding: 0 7px; } .trio dd { font-size: 15px; } }
+@media (min-width: 700px) {
+  main { padding-inline: 24px; } .buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet { inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 48px); border-radius: var(--r-xl); }
+  .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .two-col > .full { grid-column: 1 / -1; }
+  .fab { bottom: calc(var(--nav-h) + var(--safe-b) + 20px); }
 }
-.load .icon-btn { margin: 8px 8px 0 0; }
-.load .name { display: block; font-size: 17px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
-.load .date { display: block; font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 10px; border-radius: 8px;
-  font-size: 13px; line-height: 18px; font-weight: 500; border: 1px solid var(--outline-variant); color: var(--on-surface-variant);
-}
-.chip.full { background: var(--primary); color: var(--on-primary); border-color: transparent; }
-.chip.partial { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
-.chip.pending { border-color: var(--tertiary); color: var(--tertiary); }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
-.facts b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.facts .k { display: block; font-size: 13px; line-height: 18px; color: var(--on-surface-variant); }
-
-/* Datos */
-.vehicle { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 56px; }
-.vehicle + .vehicle { border-top: 1px solid var(--outline-variant); }
-.vehicles { gap: 0; }
-.vehicle .name { overflow-wrap: anywhere; }
-.buttons { display: grid; gap: 12px; }
-.result ul { margin: 8px 0 0; padding-left: 20px; max-height: 220px; overflow: auto; }
-
-/* Diálogos */
-dialog {
-  border: 0; padding: 0; background: var(--surface); color: var(--on-surface);
-  border-radius: 28px; width: min(560px, calc(100vw - 32px)); max-width: none; box-shadow: var(--shadow);
-}
-dialog::backdrop { background: rgba(0,0,0,.5); }
-.dlg { padding: 24px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-.dlg p { overflow-wrap: anywhere; }
-.dlg .end { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-#vehicleDialog h2 { margin-bottom: 4px; }
-#loadDialog form { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
-.bar { display: flex; align-items: center; gap: 4px; padding: 8px 16px 8px 8px; }
-.body { overflow-y: auto; padding: 14px 20px 20px; display: grid; gap: 22px; align-content: start; flex: 1; grid-template-columns: minmax(0, 1fr); }
-.foot { padding: 12px 20px calc(12px + var(--safe-b)); display: grid; border-top: 1px solid var(--outline-variant); }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-legend { padding: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
-.segments { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--outline); border-radius: 999px; overflow: hidden; }
-.segments label { position: relative; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; font-size: 15px; font-weight: 500; text-align: center; cursor: pointer; }
-.segments label + label { border-left: 1px solid var(--outline); }
-.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.segments .icon { display: none; width: 18px; height: 18px; }
-.segments label:has(:checked) { background: var(--secondary-container); color: var(--on-secondary-container); }
-.segments label:has(:checked) .icon { display: block; }
-.segments:has(:focus-visible) { outline: 3px solid var(--tertiary); outline-offset: 2px; }
-
-.snack {
-  position: fixed; z-index: 7; left: 50%; transform: translateX(-50%);
-  bottom: calc(var(--nav-h) + var(--safe-b) + 88px);
-  width: max-content; max-width: min(560px, calc(100vw - 32px));
-  background: var(--inverse); color: var(--on-inverse); border-radius: 12px;
-  padding: 14px 18px; font-size: 14px; line-height: 20px; box-shadow: var(--shadow); overflow-wrap: anywhere;
-}
-.snack:empty { display: none; }
-
-@media (max-width: 599px) {
-  #loadDialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
-  #loadDialog form { height: 100%; max-height: none; padding-top: env(safe-area-inset-top, 0px); }
-}
-@media (min-width: 600px) {
-  main { padding-inline: 24px; }
-  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filter { max-width: 360px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: rise .22s cubic-bezier(.2,.8,.3,1); } .view { animation: fade .16s ease-out; }
+  @keyframes rise { from { translate: 0 36px; opacity: 0; } } @keyframes fade { from { opacity: .3; } }
 }
 </style>
 </head>
@@ -271,6 +260,13 @@ legend { padding: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--on-s
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V6M6 11.500l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v13M6 12.500l6 6 6-6"/></symbol>
+  <symbol id="i-equal" viewBox="0 0 24 24"><path d="M5 9.500h14M5 14.500h14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11.500V16M12 8h.01"/></symbol>
 </svg>
 
 <main>
@@ -280,185 +276,164 @@ legend { padding: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--on-s
       <p id="bannerText"></p>
       <div class="actions" id="bannerActions" hidden>
         <button type="button" class="btn outlined" id="rawDownload">Descargar copia</button>
+        <button type="button" class="btn outlined" id="rawRestore">Usar la última copia automática</button>
         <button type="button" class="btn outlined" id="rawReset">Empezar de cero</button>
       </div>
     </div>
   </div>
 
   <section class="view" id="view-inicio" aria-labelledby="t-inicio" tabindex="-1">
-    <header>
-      <h1 id="t-inicio">DanoFuel</h1>
-      <p class="muted">Tu combustible, bajo control</p>
-    </header>
+    <header><div><h1 id="t-inicio">DanoFuel</h1><p class="muted small-text">Tu combustible, bajo control</p></div></header>
     <div id="homeEmpty" class="card empty" hidden>
       <svg class="icon" aria-hidden="true"><use href="#i-fuel"/></svg>
       <h2>Agrega tu primer vehículo</h2>
-      <p class="muted">Usa el mismo nombre que tiene en la app Android. También puedes importar un CSV desde Datos.</p>
+      <p class="muted small-text">Usa el mismo nombre que tiene en la app Android. También puedes importar un CSV desde Datos.</p>
       <button type="button" class="btn filled" id="homeAddVehicle"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Agregar vehículo</button>
     </div>
     <div id="homeContent" class="section">
-      <div class="active-row">
-        <div class="field">
-          <label for="activeVehicle">Vehículo activo</label>
-          <div class="control"><select id="activeVehicle"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
-        </div>
-        <button type="button" class="btn filled" id="homeLoad"><svg class="icon" aria-hidden="true"><use href="#i-fuel"/></svg>Carga</button>
-      </div>
-      <dl class="stats" id="stats"></dl>
-      <p class="muted small-text" id="statsHint">El rendimiento se calcula entre dos tanques llenos, incluidas las cargas parciales intermedias.</p>
+      <div class="vehicle-pick"><label class="sr" for="activeVehicle">Vehículo activo</label><select id="activeVehicle" class="active-select"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+      <div id="home" class="section"></div>
     </div>
+  </section>
+
+  <section class="view" id="view-analisis" aria-labelledby="t-analisis" tabindex="-1" hidden>
+    <header><h1 id="t-analisis">Análisis</h1></header>
+    <div class="vehicle-pick" id="analysisPick"><label class="sr" for="analysisVehicle">Vehículo activo</label><select id="analysisVehicle" class="active-select"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <fieldset id="rangeField"><legend class="sr">Periodo</legend><div class="segments" id="range">
+      <label><input type="radio" name="rango" value="3"><span>3 meses</span></label><label><input type="radio" name="rango" value="6"><span>6 meses</span></label><label><input type="radio" name="rango" value="12" checked><span>12 meses</span></label><label><input type="radio" name="rango" value="0"><span>Todo</span></label>
+    </div></fieldset>
+    <div id="analysis" class="section two-col"></div>
   </section>
 
   <section class="view" id="view-historial" aria-labelledby="t-historial" tabindex="-1" hidden>
-    <h1 id="t-historial">Historial</h1>
-    <div class="field filter">
-      <label for="filterVehicle">Filtrar por vehículo</label>
-      <div class="control"><select id="filterVehicle"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <header><h1 id="t-historial">Historial</h1></header>
+    <div class="search">
+      <div class="control"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" aria-label="Buscar por vehículo, fecha, odómetro o nota" placeholder="Buscar" enterkeyhint="search" autocomplete="off"></div>
+      <button type="button" class="btn" id="filterBtn"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><span id="filterText">Filtros</span></button>
     </div>
-    <div id="historyEmpty" class="card empty" hidden>
-      <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
-      <h2>Todavía no hay cargas</h2>
-      <p class="muted">Toca el botón “+” para registrar una.</p>
-    </div>
-    <ul class="list" id="history"></ul>
+    <dl class="card trio" id="summary"></dl>
+    <div id="historyEmpty" class="card empty" hidden><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><h2 id="emptyTitle"></h2><p class="muted small-text" id="emptyText"></p><button type="button" class="btn tonal" id="clearFilters">Quitar filtros</button></div>
+    <div id="history" class="section"></div>
+    <button type="button" class="btn tonal" id="more" hidden>Mostrar más</button>
   </section>
 
   <section class="view" id="view-datos" aria-labelledby="t-datos" tabindex="-1" hidden>
-    <h1 id="t-datos">Datos</h1>
-    <div class="notice">
-      <svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>
-      <div>Tus datos viven solo en este navegador y se pierden si borras los datos del sitio. Exporta un respaldo con frecuencia.</div>
-    </div>
+    <header><h1 id="t-datos">Datos</h1></header>
+    <div class="notice"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><div>Tus datos viven solo en este navegador y se pierden si borras los datos del sitio. Guarda un respaldo con frecuencia.</div></div>
 
+    <h2 class="group-title">Pasar cargas a Android</h2>
     <div class="card section">
-      <div>
-        <h2>Vehículos</h2>
-        <p class="muted small-text">El nombre debe coincidir con el de la app Android.</p>
-      </div>
-      <p class="muted" id="vehiclesEmpty">Aún no tienes vehículos.</p>
-      <ul class="list vehicles" id="vehicles"></ul>
-      <div><button type="button" class="btn tonal" id="addVehicle"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Agregar vehículo</button></div>
-    </div>
-
-    <div class="card section">
-      <div>
-        <h2>Exportar CSV</h2>
-        <p class="muted small-text" id="pendingText"></p>
-      </div>
+      <dl class="trio" id="exportCounts"></dl>
+      <button type="button" class="btn filled" id="exportNew"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span id="exportNewText">Exportar nuevas</span></button>
+      <div id="exportState" class="section" role="status"></div>
       <div class="buttons">
-        <button type="button" class="btn filled" id="exportNew"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Exportar nuevas</button>
-        <button type="button" class="btn outlined" id="exportAll"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Exportar todo</button>
+        <button type="button" class="btn tonal" id="importBtn"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Importar CSV</button>
+        <button type="button" class="btn tonal" id="exportAll"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Exportar todo</button>
       </div>
-      <p class="muted small-text">“Exportar nuevas” es para pasar tus cargas a la app. “Exportar todo” es un respaldo: si lo importas en la app Android, puede duplicar cargas que ya estaban en ella.</p>
+      <input type="file" id="importFile" aria-label="Archivo CSV para importar" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain" hidden>
+      <div id="importResult" class="result" role="status"></div>
+      <p class="muted small-text">“Exportar todo” incluye también las importadas: si lo importas en la app Android, puede duplicar cargas que ya estaban en ella. El CSV no lleva notas.</p>
     </div>
 
+    <h2 class="group-title">Vehículos</h2>
+    <p class="muted" id="vehiclesEmpty">Aún no tienes vehículos.</p>
+    <ul class="rows" id="vehicles"></ul>
+    <button type="button" class="btn tonal" id="addVehicle"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Agregar vehículo</button>
+
+    <h2 class="group-title">Respaldo completo</h2>
     <div class="card section">
-      <div>
-        <h2>Importar CSV</h2>
-        <p class="muted small-text">Acepta archivos de DanoFuel. Las cargas repetidas se omiten.</p>
+      <p class="muted small-text">Un archivo JSON con todo: vehículos, cargas, notas y estado de exportación. Es solo para esta versión web, no para la app Android.</p>
+      <div class="buttons">
+        <button type="button" class="btn tonal" id="backupBtn"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Guardar respaldo</button>
+        <button type="button" class="btn tonal" id="restoreBtn"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Restaurar respaldo</button>
       </div>
-      <div>
-        <button type="button" class="btn tonal" id="importBtn"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Elegir archivo</button>
-        <input type="file" id="importFile" aria-label="Archivo CSV para importar" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain" hidden>
-      </div>
-      <div id="importResult" class="result" role="status"></div>
+      <input type="file" id="restoreFile" aria-label="Respaldo JSON para restaurar" accept=".json,application/json" hidden>
+      <div id="restoreResult" class="result" role="status"></div>
     </div>
+
+    <h2 class="group-title">Copias automáticas</h2>
+    <p class="muted small-text">Se crea una antes de editar, eliminar, importar o restaurar. Se conservan las últimas 8 en este navegador.</p>
+    <ul class="rows" id="copies"></ul>
   </section>
 </main>
 
-<button type="button" class="fab" id="fab" aria-label="Registrar carga"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+<button type="button" class="fab wide" id="fab"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Registrar carga</span></button>
 
-<nav class="nav" aria-label="Principal">
-  <div class="nav-inner">
-    <button type="button" data-view="inicio" aria-current="page"><span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>Inicio</button>
-    <button type="button" data-view="historial"><span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>Historial</button>
-    <button type="button" data-view="datos"><span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg></span>Datos</button>
-  </div>
-</nav>
+<nav class="nav" aria-label="Principal"><div class="nav-inner">
+  <button type="button" data-view="inicio" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Inicio</button>
+  <button type="button" data-view="analisis"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Análisis</button>
+  <button type="button" data-view="historial"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Historial</button>
+  <button type="button" data-view="datos"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg>Datos</button>
+</div></nav>
 
-<div class="snack" id="snack" role="status" aria-live="polite"></div>
+<div id="snackHost" role="status" aria-live="polite"></div>
 
-<dialog id="loadDialog" aria-labelledby="loadTitle">
+<dialog id="loadDialog" class="sheet" aria-labelledby="loadTitle">
   <form id="loadForm" novalidate autocomplete="off">
-    <div class="bar">
-      <button type="button" class="icon-btn" id="loadClose" aria-label="Cerrar sin guardar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-      <h2 id="loadTitle">Registrar Carga</h2>
-    </div>
+    <div class="bar"><button type="button" class="btn text" id="loadClose">Cancelar</button><h2 id="loadTitle">Registrar Carga</h2><span></span></div>
     <div class="body">
       <div class="notice" id="loadNotice" hidden><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><div id="loadNoticeText"></div></div>
-      <div class="field">
-        <label for="f-vehiculo">Vehículo</label>
-        <div class="control"><select id="f-vehiculo" aria-describedby="e-vehiculo"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div>
-        <div class="err" id="e-vehiculo"></div>
-      </div>
-      <div class="field">
-        <label for="f-fecha">Fecha</label>
-        <input type="date" id="f-fecha" min="2000-01-01" aria-describedby="e-fecha">
-        <div class="err" id="e-fecha"></div>
-      </div>
-      <div class="field">
-        <label for="f-odo">Odómetro (km)</label>
-        <input type="text" id="f-odo" inputmode="numeric" aria-describedby="e-odo">
-        <div class="err" id="e-odo"></div>
+      <div class="field"><label for="f-vehiculo">Vehículo</label><div class="control"><select id="f-vehiculo" aria-describedby="e-vehiculo"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div><div class="err" id="e-vehiculo"></div></div>
+      <div>
+        <div class="pair odo">
+          <div class="field"><label for="f-odo">Odómetro (km)</label><input type="text" id="f-odo" inputmode="numeric" aria-describedby="e-odo h-odo"></div>
+          <div class="field"><label for="f-fecha">Fecha</label><input type="date" id="f-fecha" min="2000-01-01" aria-describedby="e-fecha"></div>
+        </div>
+        <div class="err" id="e-odo"></div><div class="err" id="e-fecha"></div>
+        <div class="help" id="h-odo" aria-live="polite"></div>
       </div>
       <div class="pair">
-        <div class="field">
-          <label for="f-litros">Litros<span id="c-litros" hidden> (calculado)</span></label>
-          <input type="text" id="f-litros" inputmode="decimal" aria-describedby="e-litros">
-          <div class="err" id="e-litros"></div>
-        </div>
-        <div class="field">
-          <label for="f-precio">Precio por litro (MXN/L)<span id="c-precio" hidden> (calculado)</span></label>
-          <input type="text" id="f-precio" inputmode="decimal" aria-describedby="e-precio">
-          <div class="err" id="e-precio"></div>
-        </div>
+        <div class="field"><label for="f-litros">Litros<span id="c-litros" hidden> (calculado)</span></label><input type="text" id="f-litros" inputmode="decimal" aria-describedby="e-litros h-litros"><div class="err" id="e-litros"></div><div class="help warn" id="h-litros"></div></div>
+        <div class="field"><label for="f-precio">Precio/L<span id="c-precio" hidden> (calculado)</span></label><input type="text" id="f-precio" inputmode="decimal" aria-describedby="e-precio h-precio"><div class="err" id="e-precio"></div><div class="help" id="h-precio"></div></div>
       </div>
-      <div class="field">
-        <label for="f-total">Costo total (MXN)<span id="c-total" hidden> (calculado)</span></label>
-        <input type="text" id="f-total" inputmode="decimal" aria-describedby="e-total h-total">
-        <div class="err" id="e-total"></div>
-        <div class="help" id="h-total">La coma y el punto indican decimales. No uses separador de miles.</div>
-      </div>
-      <fieldset>
-        <legend>Tipo de carga</legend>
-        <div class="segments">
-          <label><input type="radio" name="tipo" value="1" checked><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Tanque lleno</label>
-          <label><input type="radio" name="tipo" value="0"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Carga parcial</label>
-        </div>
-      </fieldset>
+      <div class="field"><label for="f-total">Costo total (MXN)<span id="c-total" hidden> (calculado)</span></label><input type="text" id="f-total" inputmode="decimal" aria-describedby="e-total h-total"><div class="err" id="e-total"></div><div class="help" id="h-total">Usa coma o punto solo para decimales, sin separador de miles.</div></div>
+      <fieldset><legend class="label">Tipo de carga</legend><div class="segments">
+        <label><input type="radio" name="tipo" value="1" checked><span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Tanque lleno</span></label>
+        <label><input type="radio" name="tipo" value="0"><span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Carga parcial</span></label>
+      </div></fieldset>
+      <div class="field"><label for="f-nota">Nota (opcional)</label><textarea id="f-nota" rows="1" maxlength="300"></textarea></div>
     </div>
-    <div class="foot">
-      <div class="err" id="loadError" role="alert"></div>
-      <button type="submit" class="btn filled">Guardar</button>
-    </div>
+    <div class="foot"><div class="err" id="loadError" role="alert"></div><button type="submit" class="btn filled" id="loadSave">Guardar</button></div>
   </form>
 </dialog>
 
-<dialog id="vehicleDialog" aria-labelledby="vehicleTitle">
-  <form id="vehicleForm" class="dlg" novalidate autocomplete="off">
-    <h2 id="vehicleTitle">Agregar vehículo</h2>
-    <div class="field">
-      <label for="vehicleName">Nombre</label>
-      <input type="text" id="vehicleName" aria-describedby="e-vehicleName h-vehicleName">
-      <div class="err" id="e-vehicleName" role="alert"></div>
-      <div class="help" id="h-vehicleName">Debe coincidir con el nombre en la app Android.</div>
-    </div>
-    <div class="end">
-      <button type="button" class="btn text" id="vehicleCancel">Cancelar</button>
-      <button type="submit" class="btn filled">Guardar</button>
-    </div>
-  </form>
+<dialog id="detailDialog" class="sheet" aria-labelledby="detailTitle">
+  <div class="bar"><button type="button" class="btn text" data-close>Cerrar</button><h2 id="detailTitle">Carga</h2><button type="button" class="btn text" id="detailEdit">Editar</button></div>
+  <div class="body last" id="detailBody"></div>
 </dialog>
 
-<dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-  <div class="dlg">
-    <h2 id="confirmTitle"></h2>
-    <p id="confirmText" class="muted"></p>
-    <div class="end">
-      <button type="button" class="btn text" id="confirmNo">Cancelar</button>
-      <button type="button" class="btn" id="confirmYes"></button>
-    </div>
+<dialog id="filterDialog" class="sheet" aria-labelledby="filterTitle">
+  <div class="bar"><button type="button" class="btn text" id="filterReset">Quitar</button><h2 id="filterTitle">Filtros</h2><button type="button" class="btn text" data-close>Listo</button></div>
+  <div class="body last">
+    <div class="field"><label for="filterVehicle">Vehículo</label><div class="control"><select id="filterVehicle"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+    <fieldset><legend class="label">Tipo de carga</legend><div class="segments">
+      <label><input type="radio" name="ftipo" value="" checked><span>Todas</span></label><label><input type="radio" name="ftipo" value="1"><span>Lleno</span></label><label><input type="radio" name="ftipo" value="0"><span>Parcial</span></label>
+    </div></fieldset>
+    <div class="pair"><div class="field"><label for="filterFrom">Desde</label><input type="date" id="filterFrom"></div><div class="field"><label for="filterTo">Hasta</label><input type="date" id="filterTo"></div></div>
+    <div class="err" id="filterError" role="alert"></div>
+    <fieldset><legend class="label">Orden</legend><div class="segments">
+      <label><input type="radio" name="forden" value="desc" checked><span>Recientes primero</span></label><label><input type="radio" name="forden" value="asc"><span>Antiguas primero</span></label>
+    </div></fieldset>
   </div>
+</dialog>
+
+<dialog id="vehicleDialog" class="sheet" aria-labelledby="vehicleTitle">
+  <form id="vehicleForm" novalidate autocomplete="off">
+    <div class="bar"><button type="button" class="btn text" id="vehicleCancel">Cancelar</button><h2 id="vehicleTitle">Agregar vehículo</h2><button type="submit" class="btn text">Guardar</button></div>
+    <div class="body last">
+      <div class="field"><label for="vehicleName">Nombre</label><input type="text" id="vehicleName" aria-describedby="e-vehicleName h-vehicleName"><div class="err" id="e-vehicleName" role="alert"></div><div class="help" id="h-vehicleName">Debe coincidir con el nombre en la app Android.</div></div>
+      <details id="vehicleMore"><summary>Datos opcionales<svg class="icon small" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="section">
+        <div class="pair"><div class="field"><label for="m-marca">Marca</label><input type="text" id="m-marca" maxlength="40"></div><div class="field"><label for="m-modelo">Modelo</label><input type="text" id="m-modelo" maxlength="40"></div></div>
+        <div class="pair"><div class="field"><label for="m-anio">Año</label><input type="text" id="m-anio" inputmode="numeric" maxlength="4" aria-describedby="e-m-anio"><div class="err" id="e-m-anio"></div></div><div class="field"><label for="m-tanque">Tanque (L)</label><input type="text" id="m-tanque" inputmode="decimal" aria-describedby="e-m-tanque"><div class="err" id="e-m-tanque"></div></div></div>
+        <div class="field"><label for="m-combustible">Combustible</label><div class="control"><select id="m-combustible"><option value="">Sin especificar</option><option>Regular (Magna)</option><option>Premium</option><option>Diésel</option><option>Otro</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+      </div></details>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <div class="dlg"><h2 id="confirmTitle"></h2><p id="confirmText" class="muted"></p>
+    <div class="end"><button type="button" class="btn" id="confirmYes"></button><button type="button" class="btn danger-text" id="confirmAlt" hidden></button><button type="button" class="btn tonal" id="confirmNo">Cancelar</button></div></div>
 </dialog>
 
 <script>
@@ -553,6 +528,7 @@ function checkState(s) {
 function showBanner(text, damaged) {
   $('bannerText').textContent = text;
   $('bannerActions').hidden = !damaged;
+  if (damaged) $('rawRestore').hidden = !readCopies().length;
   $('banner').hidden = false;
 }
 function hideBanner() { $('banner').hidden = true; }
@@ -586,17 +562,53 @@ function writeStorage(next) {
     return false;
   }
 }
-/* Aplica un cambio sobre los datos más recientes (otra pestaña pudo escribir). Si falla el guardado, no cambia nada. */
-function commit(change) {
+/* Copias automáticas: el estado completo antes de cada cambio delicado, en una clave aparte. */
+const COPIES = KEY + '_copias';
+function readCopies() {
+  try {
+    const list = JSON.parse(localStorage.getItem(COPIES));
+    return Array.isArray(list) ? list.filter(c => { try { return !isNaN(Date.parse(c.fecha)) && typeof c.motivo === 'string' && Boolean(checkState(c.estado)); } catch (e) { return false; } }) : [];
+  } catch (e) { return []; }
+}
+function saveCopy(motivo, estado) {
+  const list = [{ fecha: new Date().toISOString(), motivo, estado }, ...readCopies()].slice(0, 8);
+  while (list.length) {
+    try { localStorage.setItem(COPIES, JSON.stringify(list)); return true; } catch (e) { list.pop(); }
+  }
+  return false;
+}
+let canUndo = false;
+/* Aplica un cambio sobre los datos más recientes (otra pestaña pudo escribir). Si falla el guardado, no cambia nada.
+   Con "motivo" guarda antes una copia; con "exigirCopia" no hace el cambio si la copia no se pudo guardar. */
+function commit(change, motivo, exigirCopia) {
   if (!readStorage()) return false;
-  const next = JSON.parse(JSON.stringify(state));
+  const before = JSON.stringify(state), next = JSON.parse(before);
   change(next);
   if (!next.vehicles.some(v => v.id === next.active)) next.active = next.vehicles.length ? next.vehicles[0].id : null;
+  if (JSON.stringify(next) === before) { hideBanner(); render(); return true; }
+  canUndo = Boolean(motivo) && saveCopy(motivo, state);
+  if (exigirCopia && !canUndo) return false;
   if (!writeStorage(next)) return false;
   state = next;
   hideBanner();
   render();
   return true;
+}
+/* "Deshacer" vuelve a la copia que se guardó justo antes del último cambio. */
+function undoAction() {
+  if (!canUndo) return null;
+  const c = readCopies()[0], after = JSON.stringify(state);
+  return ['Deshacer', () => {
+    if (!readStorage() || JSON.stringify(state) !== after) { snack('Los datos cambiaron después. Usa Copias automáticas en Datos.'); return; }
+    if (replaceState(c.estado)) snack('Cambio deshecho.');
+  }];
+}
+function replaceState(estado, motivo) {
+  return commit(s => { for (const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(JSON.stringify(estado))); }, motivo, Boolean(motivo));
+}
+async function restoreCopy(c) {
+  if (!await ask({ title: '¿Restaurar esta copia?', text: `Todo vuelve a como estaba el ${whenFmt.format(new Date(c.fecha))}, con ${plural(c.estado.loads.length, 'carga', 'cargas')} y su estado de exportación. Antes se guarda una copia de lo que tienes ahora.`, yes: 'Restaurar' })) return;
+  if (replaceState(c.estado, 'Antes de restaurar una copia')) snack('Copia restaurada.', undoAction()); else snack('No se pudo restaurar: no hay espacio para guardar una copia de lo actual.');
 }
 
 /* ===== Cálculos ===== */
@@ -636,144 +648,453 @@ function statsOf(id) {
   };
 }
 
-/* ===== Dibujo de pantallas ===== */
-let view = 'inicio';
-let filter = '';
+/* ===== Motor compartido: todas las pantallas leen de aquí ===== */
+let engineFor = null, engineMap = new Map();
+/* Cargas ordenadas y periodos del vehículo. Se calcula una vez por cada cambio de datos. */
+function engine(id) {
+  if (engineFor !== state) { engineFor = state; engineMap = new Map(); }
+  if (!engineMap.has(id)) {
+    const loads = loadsOf(id), index = new Map(loads.map((l, i) => [l.id, i]));
+    const periods = periodsOf(loads).map(p => {
+      const end = index.get(p.endId);
+      let start = end - 1;
+      while (!loads[start].lleno) start--;
+      return { ...p, desde: loads[start].fecha, hasta: loads[end].fecha, cargas: end - start, startId: loads[start].id, costoKm: p.costo / p.distancia };
+    });
+    const omitted = loads.filter(l => l.lleno).length - 1 - periods.length;
+    engineMap.set(id, { loads, periods, omitted: Math.max(0, omitted), byEnd: new Map(periods.map(p => [p.endId, p])) });
+  }
+  return engineMap.get(id);
+}
+const sumOf = (list, f) => list.reduce((t, x) => t + f(x), 0);
+/* Mismos criterios que las tarjetas originales: suma de distancias / suma de litros, y suma de costos / suma de distancias. */
+const averageYield = periods => periods.length ? sumOf(periods, p => p.distancia) / sumOf(periods, p => p.litros) : null;
+const averageKmCost = periods => periods.length ? sumOf(periods, p => p.costo) / sumOf(periods, p => p.distancia) : null;
+const averagePrice = loads => loads.length ? sumOf(loads, l => Number(l.precio)) / loads.length : null;
+const spent = loads => sumOf(loads, l => Number(l.total));
+const volume = loads => sumOf(loads, l => Number(l.litros));
 
+const monthOf = fecha => fecha.slice(0, 7);
+function addMonths(month, n) { const [y, m] = month.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+const monthLong = new Intl.DateTimeFormat('es-MX', { month: 'long' }), monthShort = new Intl.DateTimeFormat('es-MX', { month: 'short' }), dayShort = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
+const asDate = s => { const [y, m, d = 1] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const monthTitle = m => { const t = monthLong.format(asDate(m)); return t[0].toUpperCase() + t.slice(1) + ' ' + m.slice(0, 4); };
+const monthAbbr = m => monthShort.format(asDate(m)).replace('.', '');
+const shortDay = f => dayShort.format(asDate(f)) + (f.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + f.slice(0, 4));
+const dayNumber = f => Math.round(Date.UTC(...f.split('-').map((x, i) => i === 1 ? x - 1 : +x)) / 864e5);
+const spanText = p => `${shortDay(p.desde)} – ${shortDay(p.hasta)}`;
+const fmt1 = nf(1, 1);
+
+/* Último periodo contra los anteriores (hasta 5). Pide al menos 2 anteriores y considera estable un cambio menor de 3 %. */
+const STABLE = 0.03;
+function compareLast(periods) {
+  if (periods.length < 3) return null;
+  const before = periods.slice(-6, -1), base = averageYield(before), last = periods[periods.length - 1];
+  const change = last.rendimiento / base - 1;
+  return { change, base, count: before.length, last, kind: Math.abs(change) < STABLE ? 'estable' : change > 0 ? 'mejor' : 'menor' };
+}
+/* Tendencia: últimos 3 periodos contra los 3 previos. Solo se informa un cambio de 5 % o más que supere la variación normal del vehículo. */
+function trendOf(periods) {
+  if (periods.length < 6) return null;
+  const now = periods.slice(-3), prev = periods.slice(-6, -3), a = averageYield(now), b = averageYield(prev);
+  const values = periods.map(p => p.rendimiento), mid = median(values), usual = 1.4826 * median(values.map(v => Math.abs(v - mid)));
+  return { change: a / b - 1, clara: Math.abs(a / b - 1) >= .05 && Math.abs(a - b) > usual, now: a, prev: b, desde: prev[0].desde, corte: now[0].desde, hasta: now[2].hasta };
+}
+/* Periodos fuera de lo habitual del propio vehículo: mediana ± 3 desviaciones robustas (MAD), y al menos 10 % de diferencia. */
+const median = list => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function unusualOf(periods) {
+  if (periods.length < 6) return null;
+  const values = periods.map(p => p.rendimiento), mid = median(values);
+  const spread = Math.max(3 * 1.4826 * median(values.map(v => Math.abs(v - mid))), mid * 0.1);
+  return { low: Math.max(0, mid - spread), high: mid + spread, items: periods.filter(p => Math.abs(p.rendimiento - mid) > spread) };
+}
+/* Meses con sus totales, incluidos los que no tienen cargas. */
+function monthsBetween(loads, from, to) {
+  const map = new Map();
+  for (let m = from; m <= to; m = addMonths(m, 1)) map.set(m, []);
+  for (const l of loads) if (map.has(monthOf(l.fecha))) map.get(monthOf(l.fecha)).push(l);
+  return [...map].map(([mes, list]) => ({ mes, cargas: list.length, gasto: spent(list), litros: volume(list), precio: averagePrice(list) }));
+}
+/* Estimación: promedio de hasta 6 meses completos. No usa el mes en curso ni el primer mes registrado, que pueden estar incompletos. */
+function forecastOf(loads) {
+  if (!loads.length) return null;
+  const now = monthOf(today()), last = addMonths(now, -1), first = addMonths(monthOf(loads[0].fecha), 1), start = first > addMonths(now, -6) ? first : addMonths(now, -6);
+  if (start > last) return { meses: 0 };
+  const months = monthsBetween(loads, start, last), total = sumOf(months, m => m.gasto);
+  if (months.length < 3 || months.filter(m => m.cargas).length < 3) return { meses: months.filter(m => m.cargas).length };
+  return { listo: true, meses: months.length, desde: start, hasta: last, gasto: total / months.length, litros: sumOf(months, m => m.litros) / months.length, min: Math.min(...months.map(m => m.gasto)), max: Math.max(...months.map(m => m.gasto)) };
+}
+
+/* ===== Piezas de interfaz ===== */
+let view = 'inicio';
+const signed = x => fmt1.format(Math.abs(x) * 100) + ' %';
 function fillSelect(select, options, value) {
-  select.replaceChildren(...options.map(([v, text]) => {
-    const o = el('option', '', text);
-    o.value = v;
-    return o;
-  }));
+  select.replaceChildren(...options.map(([v, text]) => { const o = el('option', '', text); o.value = v; return o; }));
   select.value = value;
 }
 const vehicleOptions = () => state.vehicles.map(v => [String(v.id), v.name]);
+function pairs(cls, items) {
+  const dl = el('dl', cls);
+  dl.append(...pairItems(items));
+  return dl;
+}
+const pairItems = items => items.map(([label, value, unit, note]) => {
+  const box = el('div'), dd = el('dd', value === null ? 'none' : '', value === null ? 'Sin datos' : value);
+  if (value !== null && unit) dd.append(' ', el('span', 'unit', unit));
+  if (note) dd.append(el('small', '', note));
+  box.append(el('dt', '', label), dd);
+  return box;
+});
+const show = (n, f) => n === null || n === undefined ? null : f(n);
+function button(text, cls, onClick, ic) { const b = el('button', 'btn ' + cls); b.type = 'button'; if (ic) b.append(icon(ic)); b.append(text); b.addEventListener('click', onClick); return b; }
 
-function render() { renderHome(); renderHistory(); renderData(); }
+const RENDER = { inicio: () => renderHome(), analisis: () => renderAnalysis(), historial: () => renderHistory(), datos: () => renderData() };
+function render() {
+  document.querySelectorAll('.active-select').forEach(s => fillSelect(s, vehicleOptions(), String(state.active)));
+  RENDER[view]();
+}
+function go(name) {
+  view = name;
+  for (const n of Object.keys(RENDER)) $('view-' + n).hidden = n !== name;
+  document.querySelectorAll('.nav button').forEach(b => { if (b.dataset.view === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('fab').hidden = name === 'datos';
+  $('fab').classList.toggle('wide', name === 'inicio');
+  render();
+  window.scrollTo(0, 0);
+}
 
+/* ===== Inicio ===== */
 function renderHome() {
   const any = state.vehicles.length > 0;
   $('homeEmpty').hidden = any;
   $('homeContent').hidden = !any;
   if (!any) return;
-  fillSelect($('activeVehicle'), vehicleOptions(), String(state.active));
-  const s = statsOf(state.active);
-  const cards = [
-    ['Rendimiento promedio', s.promedio, n => fmt2.format(n), 'km/L'],
-    ['Último rendimiento', s.ultimo, n => fmt2.format(n), 'km/L'],
-    ['Combustible del mes', s.gastoMes, money, 'MXN'],
-    ['Litros del mes', s.litrosMes, n => fmt2.format(n), 'L'],
-    ['Distancia calculada', s.distancia, n => fmtInt.format(n), 'km'],
-    ['Costo promedio por km', s.costoKm, money, 'MXN/km'],
-    ['Precio promedio por litro del mes', s.precioMes, money, 'MXN/L']
-  ];
-  $('stats').replaceChildren(...cards.map(([label, value, format, unit], i) => {
-    const card = el('div', i ? 'stat' : 'stat hero');
-    const dd = el('dd', value === null ? 'none' : '', value === null ? 'Sin datos' : format(value) + ' ');
-    if (value !== null) dd.append(el('span', 'unit', unit));
-    card.append(el('dt', '', label), dd);
-    return card;
-  }));
-  $('statsHint').hidden = s.promedio !== null;
+  const s = statsOf(state.active), { loads, periods } = engine(state.active), c = compareLast(periods);
+  const hero = el('section', 'hero'), km = n => fmt2.format(n);
+  hero.append(pairs('', [['Rendimiento promedio', show(s.promedio, km), 'km/L'], ['Último rendimiento', show(s.ultimo, km), 'km/L']]));
+  const line = el('p', 'compare');
+  if (c) {
+    const text = { mejor: `Mejoró ${signed(c.change)}`, menor: `Bajó ${signed(c.change)}`, estable: 'Se mantuvo estable' }[c.kind];
+    line.append(icon({ mejor: 'arrow-up', menor: 'arrow-down', estable: 'equal' }[c.kind]), el('span', '', `${text} en el último periodo (${spanText(c.last)}) frente a los ${c.count} anteriores: ${km(c.base)} km/L.`));
+  } else {
+    line.append(icon('info'), el('span', '', periods.length ? `Con ${plural(3 - periods.length, 'periodo más', 'periodos más')} entre tanques llenos verás si el rendimiento mejora o baja.` : 'El rendimiento se calcula entre dos tanques llenos, incluidas las cargas parciales intermedias.'));
+  }
+  hero.append(line);
+
+  const month = monthOf(today()), prevMonth = addMonths(month, -1), before = loads.filter(l => monthOf(l.fecha) === prevMonth), ab = monthAbbr(prevMonth) + ': ';
+  const monthCard = el('section', 'card section');
+  monthCard.append(el('h2', '', monthTitle(month)), pairs('trio', [
+    ['Combustible', show(s.gastoMes, money), '', before.length ? ab + money(spent(before)) : ''],
+    ['Litros', show(s.litrosMes, km), 'L', before.length ? ab + km(volume(before)) + ' L' : ''],
+    ['Precio por litro', show(s.precioMes, money), '', before.length ? ab + money(averagePrice(before)) : '']
+  ]));
+  const total = el('section', 'card');
+  total.append(pairs('duo', [['Costo promedio por km', show(s.costoKm, money), 'MXN'], ['Distancia calculada', show(s.distancia, n => fmtInt.format(n)), 'km']]));
+  const lastTitle = el('h2', 'group-title', 'Última carga'), ul = el('ul', 'rows');
+  if (loads.length) ul.append(loadRow(loads[loads.length - 1], false));
+  $('home').replaceChildren(hero, monthCard, total, ...(loads.length ? [lastTitle, ul] : []));
 }
 
-const STATUS = {
-  pendiente: ['Pendiente de exportar', 'clock', 'pending'],
-  exportada: ['Exportada', 'check', ''],
-  importada: ['Importada', 'up', '']
-};
+/* ===== Historial ===== */
+const STATUS = { pendiente: ['Pendiente de exportar', 'clock', 'pending'], exportada: ['Exportada', 'check', ''], importada: ['Importada', 'up', ''] };
+const STATUS_SHORT = { pendiente: 'Pendiente', exportada: 'Exportada', importada: 'Importada' };
+const PAGE = 60;
+const filters = { text: '', vehicle: '', type: '', from: '', to: '', order: 'desc' };
+let shown = PAGE;
 
+function loadRow(l, withVehicle) {
+  const li = el('li'), b = el('button', 'load'), p = engine(l.v).byEnd.get(l.id), left = el('span'), right = el('span'), [, ic, cls] = STATUS[l.estado];
+  b.type = 'button';
+  left.append(el('span', 'a', withVehicle ? vehicleById(l.v).name : shortDay(l.fecha)));
+  const second = el('span', 'b', `${withVehicle ? shortDay(l.fecha) + ' · ' : ''}${fmtInt.format(l.odo)} km · ${fmtFlex.format(Number(l.litros))} L`);
+  const third = el('span', 'b', (l.lleno ? 'Lleno' : 'Parcial') + (p ? ` · ${fmt2.format(p.rendimiento)} km/L` : '') + (l.nota ? ' · Con nota' : ''));
+  for (const n of [second, third]) n.style.display = 'block';
+  left.append(second, third);
+  const total = el('span', 'r', money(Number(l.total))), st = el('span', 'st ' + cls);
+  total.style.display = 'block';
+  st.append(icon(ic, true), STATUS_SHORT[l.estado]);
+  right.style.textAlign = 'right';
+  right.append(total, st);
+  b.append(left, right);
+  b.addEventListener('click', () => openDetail(l.id));
+  li.append(b);
+  return li;
+}
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function filteredLoads() {
+  const words = plain(filters.text).split(/\s+/).filter(Boolean);
+  return state.loads.filter(l => {
+    if (filters.vehicle && l.v !== Number(filters.vehicle)) return false;
+    if (filters.type !== '' && l.lleno !== (filters.type === '1')) return false;
+    if (filters.from && l.fecha < filters.from || filters.to && l.fecha > filters.to) return false;
+    if (!words.length) return true;
+    const text = plain([vehicleById(l.v).name, l.nota || '', l.fecha, showDate(l.fecha), monthTitle(monthOf(l.fecha)), l.odo, fmtInt.format(l.odo), l.total, l.lleno ? 'lleno' : 'parcial'].join(' '));
+    return words.every(w => text.includes(w));
+  }).sort((a, b) => filters.order === 'desc' ? byAge(b, a) : byAge(a, b));
+}
 function renderHistory() {
-  if (filter && !vehicleById(Number(filter))) filter = '';
-  fillSelect($('filterVehicle'), [['', 'Todos los vehículos'], ...vehicleOptions()], filter);
-  const yields = new Map();
-  for (const v of state.vehicles) for (const p of periodsOf(loadsOf(v.id))) yields.set(p.endId, p.rendimiento);
-  const loads = state.loads.filter(l => !filter || l.v === Number(filter)).sort((a, b) => byAge(b, a));
+  if (filters.vehicle && !vehicleById(Number(filters.vehicle))) filters.vehicle = '';
+  fillSelect($('filterVehicle'), [['', 'Todos los vehículos'], ...vehicleOptions()], filters.vehicle);
+  const count = ['vehicle', 'type', 'from', 'to'].filter(k => filters[k] !== '').length + (filters.order === 'asc' ? 1 : 0);
+  $('filterText').textContent = count ? `Filtros (${count})` : 'Filtros';
+  $('filterBtn').classList.toggle('on', count > 0);
+  const loads = filteredLoads(), page = loads.slice(0, shown);
+  $('summary').hidden = !loads.length;
+  $('summary').replaceChildren(...pairItems([['Cargas', fmtInt.format(loads.length)], ['Gasto', money(spent(loads))], ['Volumen', fmt2.format(volume(loads)), 'L']]));
+  const none = !state.loads.length;
   $('historyEmpty').hidden = loads.length > 0;
-  $('history').replaceChildren(...loads.map(l => {
-    const name = vehicleById(l.v).name;
-    const item = el('li', 'load');
-    const open = el('button', 'open');
-    open.type = 'button';
-    const head = el('span');
-    head.append(el('span', 'sr', 'Editar carga: '), el('span', 'name', name), el('span', 'date', showDate(l.fecha)));
-    const chips = el('span', 'chips');
-    const [text, ic, cls] = STATUS[l.estado];
-    const status = el('span', 'chip ' + cls);
-    status.append(icon(ic, true), el('span', '', text));
-    chips.append(el('span', l.lleno ? 'chip full' : 'chip partial', l.lleno ? 'LLENO' : 'PARCIAL'), status);
-    const facts = el('span', 'facts');
-    const fact = (k, v) => {
-      const f = el('span');
-      f.append(el('span', 'k', k), el('b', '', v));
-      facts.append(f);
-    };
-    fact('Odómetro', fmtInt.format(l.odo) + ' km');
-    fact('Litros', fmtFlex.format(Number(l.litros)) + ' L');
-    fact('Total', money(Number(l.total)));
-    if (yields.has(l.id)) fact('Rendimiento', fmt2.format(yields.get(l.id)) + ' km/L');
-    open.append(head, chips, facts);
-    open.addEventListener('click', () => openLoad(l.id));
-    const del = el('button', 'icon-btn delete');
-    del.type = 'button';
-    del.setAttribute('aria-label', `Eliminar carga de ${name} del ${showDate(l.fecha)}`);
-    del.append(icon('trash'));
-    del.addEventListener('click', () => deleteLoad(l.id));
-    item.append(open, del);
-    return item;
-  }));
+  $('emptyTitle').textContent = none ? 'Todavía no hay cargas' : 'Ninguna carga coincide';
+  $('emptyText').textContent = none ? 'Toca el botón “+” para registrar una.' : 'Cambia la búsqueda o los filtros.';
+  $('clearFilters').hidden = none;
+  const groups = [];
+  for (const l of page) {
+    const m = monthOf(l.fecha);
+    if (!groups.length || groups[groups.length - 1].m !== m) {
+      const box = el('section', 'month'), ul = el('ul', 'rows');
+      box.append(el('h2', 'group-title', monthTitle(m)), ul);
+      groups.push({ m, box, ul });
+    }
+    groups[groups.length - 1].ul.append(loadRow(l, state.vehicles.length > 1 && !filters.vehicle));
+  }
+  $('history').replaceChildren(...groups.map(g => g.box));
+  $('more').hidden = loads.length <= shown;
+}
+function resetFilters() {
+  Object.assign(filters, { text: '', vehicle: '', type: '', from: '', to: '', order: 'desc' });
+  $('search').value = ''; $('filterFrom').value = ''; $('filterTo').value = ''; $('filterError').textContent = '';
+  document.querySelector('[name=ftipo][value=""]').checked = true; document.querySelector('[name=forden][value=desc]').checked = true;
+  shown = PAGE; renderHistory();
 }
 
-function renderData() {
-  $('vehiclesEmpty').hidden = state.vehicles.length > 0;
-  $('vehicles').replaceChildren(...state.vehicles.map(v => {
-    const item = el('li', 'vehicle');
-    const info = el('div');
-    const count = state.loads.filter(l => l.v === v.id).length;
-    info.append(el('div', 'name', v.name), el('div', 'muted small-text', plural(count, 'carga', 'cargas')));
-    const edit = el('button', 'icon-btn');
-    edit.type = 'button';
-    edit.setAttribute('aria-label', 'Editar ' + v.name);
-    edit.append(icon('edit'));
-    edit.addEventListener('click', () => openVehicle(v.id));
-    const del = el('button', 'icon-btn delete');
-    del.type = 'button';
-    del.setAttribute('aria-label', 'Eliminar ' + v.name);
-    del.append(icon('trash'));
-    del.addEventListener('click', () => deleteVehicle(v.id));
-    item.append(info, edit, del);
-    return item;
-  }));
-  const pending = state.loads.filter(l => l.estado === 'pendiente').length;
-  $('pendingText').textContent = pending
-    ? `Tienes ${plural(pending, 'carga pendiente', 'cargas pendientes')} de exportar.`
-    : 'No tienes cargas pendientes de exportar.';
+/* ===== Detalle de una carga ===== */
+let detailId = null;
+function openDetail(id) {
+  const l = state.loads.find(x => x.id === id);
+  if (!l) return;
+  detailId = id;
+  const p = engine(l.v).byEnd.get(id), head = el('div'), box = el('section', 'card'), out = [];
+  head.append(el('p', 'big', money(Number(l.total))), el('p', 'muted', `${vehicleById(l.v).name} · ${showDate(l.fecha)}`));
+  box.append(pairs('kv', [['Tipo de carga', l.lleno ? 'Tanque lleno' : 'Carga parcial'], ['Odómetro', fmtInt.format(l.odo), 'km'], ['Litros', fmtFlex.format(Number(l.litros)), 'L'], ['Precio por litro', '$' + nf(2, 4).format(Number(l.precio)), 'MXN/L'], ['Estado', statusText(l)]]));
+  out.push(head, box);
+  const calc = el('section', 'card section');
+  if (p) calc.append(el('h2', '', 'Periodo que termina en esta carga'), pairs('kv', [['Rendimiento', fmt2.format(p.rendimiento), 'km/L'], ['Fechas', spanText(p)], ['Distancia', fmtInt.format(p.distancia), 'km'], ['Litros usados', fmt2.format(p.litros), 'L', plural(p.cargas, 'carga', 'cargas') + ' en el periodo'], ['Costo por km', money(p.costoKm), 'MXN']]));
+  else calc.append(el('p', 'muted small-text', l.lleno ? 'Este tanque lleno no cierra un periodo válido: es el primero, o la distancia desde el anterior no es mayor que cero.' : 'Una carga parcial no tiene rendimiento propio. Sus litros se suman al periodo que cierra el siguiente tanque lleno.'));
+  out.push(calc);
+  if (l.nota) { const n = el('section', 'card'); n.append(el('h2', '', 'Nota'), el('p', 'note-text', l.nota)); out.push(n); }
+  out.push(button('Eliminar carga', 'danger-text', async () => { if (await deleteLoad(id)) $('detailDialog').close(); }, 'trash'));
+  $('detailBody').replaceChildren(...out);
+  $('detailDialog').showModal();
+  $('detailBody').scrollTop = 0;
 }
+function statusText(l) {
+  const open = l.estado === 'exportada' && exportsOf(state).some(e => !e.confirmada && e.ids.includes(l.id));
+  return open ? 'Exportada, sin confirmar en Android' : STATUS[l.estado][0];
+}
+$('detailEdit').addEventListener('click', () => { $('detailDialog').close(); openLoad(detailId); });
 
-function go(name) {
-  view = name;
-  for (const n of ['inicio', 'historial', 'datos']) $('view-' + n).hidden = n !== name;
-  document.querySelectorAll('.nav button').forEach(b => {
-    if (b.dataset.view === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+/* ===== Análisis ===== */
+let range = 12;
+const SVG = 'http://www.w3.org/2000/svg';
+function s(tag, attrs, text) { const n = document.createElementNS(SVG, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; return n; }
+function ticks(min, max, n) {
+  const raw = (max - min || 1) / n, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(k => k * p).find(v => v >= raw - 1e-9), out = [];
+  for (let v = Math.floor(min / step + 1e-9) * step; ; v += step) { out.push(Number(v.toFixed(8))); if (v >= max - 1e-9) break; }
+  return out;
+}
+/* Dibuja una gráfica de líneas o de barras. Se recorre tocando, con el cursor o con las flechas del teclado. */
+function plot({ title, kind, points, raw = [], refValue = null, format, axis, read, readBox }) {
+  const W = Math.max(240, plotWidth()), H = 176, top = 12, bottom = 24;
+  const values = [...points, ...raw].map(p => p.y), hi = Math.max(...values), lo = Math.min(...values);
+  const gap = (hi - lo) * .12 || hi * .1 || 1, ys = kind === 'bar' ? ticks(0, hi || 1, 3) : ticks(Math.max(0, lo - gap), hi + gap, 3);
+  const labels = ys.map(axis), left = Math.max(...labels.map(t => t.length)) * 6.9 + 8, right = 8;
+  const y0 = ys[0], y1 = ys[ys.length - 1], Y = v => top + (y1 - v) / (y1 - y0) * (H - top - bottom);
+  const xs = [...points, ...raw].map(p => p.x), xa = Math.min(...xs), xb = Math.max(...xs), inner = W - left - right, slot = inner / points.length;
+  const X = kind === 'bar' ? (v, i) => left + slot * (i + .5) : v => left + 8 + (xb === xa ? .5 : (v - xa) / (xb - xa)) * (inner - 16);
+  const svg = s('svg', { class: 'plot', viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: 'slider', 'aria-label': title, 'aria-valuemin': 1 });
+  ys.forEach((v, i) => svg.append(s('line', { class: 'grid', x1: left, x2: W - right, y1: Y(v), y2: Y(v) }), s('text', { x: left - 6, y: Y(v) + 4, 'text-anchor': 'end' }, labels[i])));
+  const picks = kind === 'bar' || !raw.length ? points : raw, at = picks.map((p, i) => ({ ...p, px: X(p.x, i), py: Y(p.y) }));
+  /* Etiquetas del eje horizontal: las que caben sin encimarse. */
+  let lastX = -1e9; const wanted = Math.min(kind === 'bar' ? 6 : 4, at.length), each = Math.max(1, Math.ceil(at.length / wanted));
+  at.forEach((p, i) => {
+    if ((at.length - 1 - i) % each || p.px + 1 < lastX) return;
+    const w = p.tick.length * 6.6, cx = Math.min(W - w / 2, Math.max(left + w / 2 - 6, p.px));
+    if (cx - w / 2 < lastX + 6) return;
+    svg.append(s('text', { x: cx, y: H - 6, 'text-anchor': 'middle' }, p.tick)); lastX = cx + w / 2;
   });
-  $('fab').hidden = name === 'datos';
-  window.scrollTo(0, 0);
+  if (refValue !== null) svg.append(s('line', { class: 'ref', x1: left, x2: W - right, y1: Y(refValue), y2: Y(refValue) }));
+  if (kind === 'bar') {
+    const w = Math.min(28, Math.max(2, slot - Math.max(2, slot * .28)));
+    at.forEach(p => { const h = Y(0) - p.py, r = Math.min(4, w / 2, h); if (h > 0) svg.append(s('path', { class: 'bar' + (p.now ? ' now' : ''), d: `M${p.px - w / 2} ${Y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - r}z` })); });
+  } else {
+    raw.forEach(p => svg.append(s('circle', { class: 'dot raw', cx: X(p.x), cy: Y(p.y), r: raw.length > 60 ? 2.4 : 3.6 })));
+    if (points.length > 1) svg.append(s('path', { class: 'line', d: points.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('') }));
+    points.forEach(p => { if (points.length <= 40 || p.odd) svg.append(s('circle', { class: p.odd ? 'odd' : 'dot', cx: X(p.x), cy: Y(p.y), r: p.odd ? 5.5 : 4.5 })); });
+  }
+  const cursor = s('line', { class: 'cursor', y1: top, y2: H - bottom }), focus = s('circle', { class: 'focus', r: 7 });
+  cursor.style.display = focus.style.display = 'none';
+  svg.append(cursor, focus);
+  let i = at.length - 1;
+  const pick = (n, visible) => {
+    i = Math.max(0, Math.min(at.length - 1, n));
+    const text = read(at[i]);
+    readBox.replaceChildren(el('b', '', text[0]), ' ' + text[1]);
+    svg.setAttribute('aria-valuemax', at.length); svg.setAttribute('aria-valuenow', i + 1); svg.setAttribute('aria-valuetext', text.join(' '));
+    if (!visible) return;
+    cursor.style.display = ''; cursor.setAttribute('x1', at[i].px); cursor.setAttribute('x2', at[i].px);
+    if (kind !== 'bar') { focus.style.display = ''; focus.setAttribute('cx', at[i].px); focus.setAttribute('cy', at[i].py); }
+  };
+  const point = e => { const box = svg.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * W; let best = 0; at.forEach((p, k) => { if (Math.abs(p.px - x) < Math.abs(at[best].px - x)) best = k; }); pick(best, true); };
+  svg.addEventListener('pointerdown', point);
+  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) point(e); });
+  svg.addEventListener('keydown', e => { const d = { ArrowLeft: i - 1, ArrowDown: i - 1, ArrowRight: i + 1, ArrowUp: i + 1, Home: 0, End: at.length - 1 }[e.key]; if (d !== undefined) { e.preventDefault(); pick(d, true); } });
+  pick(i, false);
+  return svg;
+}
+function plotWidth() { const w = $('analysis').clientWidth; return (window.innerWidth >= 700 ? (w - 12) / 2 : w) - 32; }
+function table(head, rows) {
+  const d = el('details'), sum = el('summary', '', 'Ver tabla'), box = el('div', 'table'), t = el('table'), tr = el('tr');
+  sum.append(icon('chevron', true)); tr.append(...head.map(h => { const th = el('th', '', h); th.scope = 'col'; return th; }));
+  const thead = el('thead'), body = el('tbody'); thead.append(tr);
+  body.append(...rows.map(r => { const x = el('tr'); x.append(...r.map(c => el('td', '', c))); return x; }));
+  t.append(thead, body); box.append(t); d.append(sum, box);
+  return d;
+}
+function chartCard({ title, value, unit, note, empty, legend, rows, head, ...rest }) {
+  const card = el('section', 'card'), top = el('div', 'chart-head'), big = el('b', '', value === null ? '' : value + ' ');
+  if (value !== null) big.append(el('small', '', unit));
+  top.append(el('h2', '', title), big);
+  card.append(top);
+  if (note) card.append(el('p', 'muted small-text', note));
+  if (empty) { card.append(el('p', 'muted small-text', empty)); return card; }
+  const readBox = el('p', 'read');
+  card.append(readBox, plot({ title, readBox, ...rest }));
+  if (legend) card.append(legend);
+  card.append(table(head, rows));
+  return card;
+}
+function legendOf(items) {
+  const l = el('div', 'legend');
+  for (const [cls, text] of items) { const sp = el('span'), g = s('svg', { class: 'plot', viewBox: '0 0 18 12', 'aria-hidden': 'true' }); if (cls === 'line') g.append(s('line', { class: 'line', x1: 1, x2: 17, y1: 6, y2: 6 })); if (cls === 'ref') g.append(s('line', { class: 'ref', x1: 0, x2: 18, y1: 6, y2: 6 })); if (cls !== 'ref') g.append(s('circle', { class: cls === 'line' ? 'dot' : cls, cx: 9, cy: 6, r: 4 })); sp.append(g, text); l.append(sp); }
+  return l;
+}
+function renderAnalysis() {
+  const any = state.vehicles.length > 0, out = [];
+  $('analysisPick').hidden = $('rangeField').hidden = !any;
+  const v = any && engine(state.active);
+  if (!any || !v.loads.length) {
+    const box = el('div', 'card empty full'); box.append(icon('chart'), el('h2', '', 'Aún no hay qué analizar'), el('p', 'muted small-text', 'Registra o importa cargas de este vehículo para ver sus gráficas.'));
+    $('rangeField').hidden = true; $('analysis').replaceChildren(box); return;
+  }
+  const { loads: all, periods: allP, omitted } = v, thisMonth = monthOf(today()), first = monthOf(all[0].fecha);
+  const start = range && addMonths(thisMonth, 1 - range) > first ? addMonths(thisMonth, 1 - range) : first;
+  const loads = all.filter(l => monthOf(l.fecha) >= start), periods = allP.filter(p => monthOf(p.hasta) >= start), odd = unusualOf(allP), oddSet = new Set(odd ? odd.items.map(p => p.endId) : []);
+  const km = n => fmt2.format(n), axisNum = n => nf(0, 2).format(n), axisMoney = n => '$' + nf(0, n < 10 && n % 1 ? 2 : 0).format(n);
+  const pts = f => periods.map(p => ({ x: dayNumber(p.hasta), y: f(p), p, tick: shortDay(p.hasta), odd: oddSet.has(p.endId) }));
+  const few = periods.length ? `Hay un solo periodo válido (${spanText(periods[0])}). La gráfica aparece con dos o más.` : allP.length ? 'No hay periodos entre tanques llenos en este rango. Prueba con uno más amplio.' : 'Faltan dos tanques llenos con distancia válida entre ellos.';
+  const yieldLegend = [['line', 'Cada periodo'], ['ref', 'Promedio']]; if (periods.some(p => oddSet.has(p.endId))) yieldLegend.push(['odd', 'Fuera de lo habitual']);
+  out.push(chartCard({ title: 'Rendimiento', kind: 'line', value: show(averageYield(periods), km), unit: 'km/L', note: 'Entre tanques llenos, en la fecha en que termina cada periodo.', empty: periods.length < 2 && few,
+    points: pts(p => p.rendimiento), refValue: averageYield(periods), axis: axisNum, legend: legendOf(yieldLegend),
+    read: ({ p, odd }) => [`${km(p.rendimiento)} km/L`, `${spanText(p)} · ${fmtInt.format(p.distancia)} km con ${km(p.litros)} L${odd ? ' · fuera de lo habitual' : ''}`],
+    head: ['Periodo', 'km', 'Litros', 'km/L'], rows: [...periods].reverse().map(p => [spanText(p) + (oddSet.has(p.endId) ? ' *' : ''), fmtInt.format(p.distancia), km(p.litros), km(p.rendimiento)]) }));
+
+  const months = monthsBetween(loads, start, thisMonth);
+  out.push(chartCard({ title: 'Gasto por mes', kind: 'bar', value: money(spent(loads)), unit: 'MXN', note: 'Total del rango. El mes en curso va con borde punteado.', empty: !loads.length && 'No hay cargas en este rango.',
+    points: months.map(m => ({ x: 0, y: m.gasto, m, now: m.mes === thisMonth, tick: monthAbbr(m.mes) + (months.length > 12 ? ' ' + m.mes.slice(2, 4) : '') })), axis: axisMoney,
+    read: ({ m, now }) => [money(m.gasto), `${monthTitle(m.mes)}${now ? ' (en curso)' : ''} · ${plural(m.cargas, 'carga', 'cargas')}, ${km(m.litros)} L`],
+    head: ['Mes', 'Cargas', 'Litros', 'Gasto'], rows: [...months].reverse().map(m => [monthTitle(m.mes) + (m.mes === thisMonth ? ' (en curso)' : ''), m.cargas, km(m.litros), money(m.gasto)]) }));
+
+  const priced = months.filter(m => m.cargas), xs = loads.map(l => dayNumber(l.fecha)), clamp = x => Math.min(Math.max(...xs), Math.max(Math.min(...xs), x)), priceOf = new Map(months.map(m => [m.mes, m.precio]));
+  out.push(chartCard({ title: 'Precio por litro', kind: 'line', value: show(averagePrice(loads), money), unit: 'MXN/L', note: 'Media simple de las cargas, igual que en Inicio.', empty: loads.length < 2 && (loads.length ? 'Hay una sola carga en este rango. La gráfica aparece con dos o más.' : 'No hay cargas en este rango.'),
+    points: priced.map(m => ({ x: clamp(dayNumber(m.mes + '-15')), y: m.precio })), raw: loads.map(l => ({ x: dayNumber(l.fecha), y: Number(l.precio), l, tick: shortDay(l.fecha) })), axis: n => '$' + nf(0, 2).format(n), legend: legendOf([['dot raw', 'Cada carga'], ['line', 'Promedio del mes']]),
+    read: ({ l }) => [money(Number(l.precio)), `carga del ${shortDay(l.fecha)} · promedio de ${monthTitle(monthOf(l.fecha))}: ${money(priceOf.get(monthOf(l.fecha)))}`],
+    head: ['Mes', 'Cargas', 'Promedio'], rows: [...priced].reverse().map(m => [monthTitle(m.mes), m.cargas, money(m.precio)]) }));
+
+  out.push(chartCard({ title: 'Costo por km', kind: 'line', value: show(averageKmCost(periods), money), unit: 'MXN/km', note: 'Costo de las cargas de cada periodo entre su distancia.', empty: periods.length < 2 && few,
+    points: pts(p => p.costoKm).map(p => ({ ...p, odd: false })), refValue: averageKmCost(periods), axis: n => '$' + nf(2, 2).format(n), legend: legendOf([['line', 'Cada periodo'], ['ref', 'Promedio']]),
+    read: ({ p }) => [money(p.costoKm) + '/km', `${spanText(p)} · ${money(p.costo)} en ${fmtInt.format(p.distancia)} km`],
+    head: ['Periodo', 'Costo', 'km', 'MXN/km'], rows: [...periods].reverse().map(p => [spanText(p), money(p.costo), fmtInt.format(p.distancia), money(p.costoKm)]) }));
+
+  /* Resumen de gastos: el mes más alto y el más bajo solo comparan meses completos. */
+  const full = months.filter(m => m.mes !== thisMonth && m.cargas), closed = months.filter(m => m.mes !== thisMonth), sorted = [...full].sort((a, b) => b.gasto - a.gasto), sum = el('section', 'card section');
+  const rows = [['Gasto total', money(spent(loads)), '', plural(loads.length, 'carga', 'cargas')], ['Litros comprados', km(volume(loads)), 'L'], ['Promedio por mes', closed.length ? money(spent(loads.filter(l => monthOf(l.fecha) !== thisMonth)) / closed.length) : null, '', closed.length ? `${plural(closed.length, 'mes completo', 'meses completos')}` : 'Falta un mes completo']];
+  if (full.length > 1) rows.push(['Mes con más gasto', money(sorted[0].gasto), '', monthTitle(sorted[0].mes)], ['Mes con menos gasto', money(sorted[sorted.length - 1].gasto), '', monthTitle(sorted[sorted.length - 1].mes) + ', entre meses con cargas']);
+  sum.append(el('h2', '', 'Resumen de gastos'), pairs('kv', rows)); out.push(sum);
+
+  const f = forecastOf(all), est = el('section', 'card section'), h = el('div', 'chart-head');
+  h.append(el('h2', '', 'Si sigues igual'), el('span', 'tagline', 'Estimación')); est.append(h);
+  if (f && f.listo) est.append(pairs('kv', [['Gasto por mes', '≈ ' + money(f.gasto), '', `Entre ${money(f.min)} y ${money(f.max)} en esos meses`], ['Litros por mes', '≈ ' + km(f.litros), 'L'], ['Próximos 3 meses', '≈ ' + money(f.gasto * 3)]]), el('p', 'muted small-text', `Promedio de ${f.meses} meses completos (${monthTitle(f.desde)} a ${monthTitle(f.hasta)}). No es un gasto real ni considera cambios de precio o de uso.`));
+  else est.append(el('p', 'muted small-text', 'Se necesitan al menos 3 meses completos con cargas, sin contar el primero registrado ni el mes en curso.'));
+  out.push(est);
+
+  const obs = el('section', 'card section full'), list = el('ul', 'obs'), add = (ic, cls, text, small) => { const li = el('li'), d = el('div', '', text), i = icon(ic); if (cls) i.classList.add(cls); if (small) d.append(el('small', '', small)); li.append(i, d); list.append(li); };
+  const t = trendOf(allP);
+  if (t) { const flat = !t.clara; add(flat ? 'equal' : t.change > 0 ? 'arrow-up' : 'arrow-down', '', flat ? 'El rendimiento se mantiene dentro de su variación normal.' : `El rendimiento ${t.change > 0 ? 'subió' : 'bajó'} ${signed(t.change)}.`, `Últimos 3 periodos (desde ${shortDay(t.corte)}): ${km(t.now)} km/L. Los 3 anteriores (desde ${shortDay(t.desde)}): ${km(t.prev)} km/L.`); }
+  if (odd) for (const p of odd.items.filter(p => monthOf(p.hasta) >= start).slice(-3).reverse()) add('warn', 'warn', `${km(p.rendimiento)} km/L es inusual para este vehículo.`, `${spanText(p)}. Lo habitual va de ${km(odd.low)} a ${km(odd.high)} km/L. No indica una causa; revisa si los datos de esas cargas son correctos.`);
+  if (omitted) add('info', '', `${plural(omitted, 'periodo no se usó', 'periodos no se usaron')} en los cálculos.`, 'La distancia entre esos tanques llenos no es mayor que cero. Revisa su odómetro en Historial.');
+  if (!list.children.length) add('info', '', 'Todavía no hay observaciones.', 'Se comparan los periodos de este vehículo cuando hay al menos 6.');
+  obs.append(el('h2', '', 'Observaciones'), list); out.push(obs);
+
+  const rated = state.vehicles.map(x => ({ x, p: engine(x.id).periods })).filter(r => r.p.length);
+  if (rated.length > 1) { const c = el('section', 'card section full'); c.append(el('h2', '', 'Entre tus vehículos'), pairs('kv', rated.sort((a, b) => averageYield(b.p) - averageYield(a.p)).map(({ x, p }) => [x.name, km(averageYield(p)), 'km/L', money(averageKmCost(p)) + '/km · ' + plural(p.length, 'periodo', 'periodos')])), el('p', 'muted small-text', 'Con todo el historial de cada uno.')); out.push(c); }
+  $('analysis').replaceChildren(...out);
+}
+
+/* ===== Datos ===== */
+const exportsOf = s => Array.isArray(s.exportaciones) ? s.exportaciones : [];
+const whenFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+function renderData() {
+  const count = e => state.loads.filter(l => l.estado === e).length, pending = count('pendiente');
+  $('exportCounts').replaceChildren(...pairItems([['Pendientes', String(pending)], ['Exportadas', String(count('exportada'))], ['Importadas', String(count('importada'))]]));
+  $('exportNewText').textContent = pending ? `Exportar ${plural(pending, 'nueva', 'nuevas')}` : 'Exportar nuevas';
+  $('exportState').replaceChildren(...exportsOf(state).filter(e => !e.confirmada).map(exportNotice).filter(Boolean));
+  $('vehiclesEmpty').hidden = state.vehicles.length > 0;
+  $('vehicles').hidden = !state.vehicles.length;
+  $('vehicles').replaceChildren(...state.vehicles.map(v => {
+    const item = el('li', 'vehicle'), info = el('div'), m = v.meta || {}, n = engine(v.id).loads.length;
+    info.append(el('b', '', v.name), el('div', 'muted small-text', [plural(n, 'carga', 'cargas'), [m.marca, m.modelo, m.anio].filter(Boolean).join(' '), m.combustible, m.tanque && `${m.tanque} L`].filter(Boolean).join(' · ')));
+    const act = (name, ic, cls, fn) => { const b = el('button', 'icon-btn ' + cls); b.type = 'button'; b.setAttribute('aria-label', `${name} ${v.name}`); b.append(icon(ic)); b.addEventListener('click', fn); return b; };
+    item.append(info, act('Editar', 'edit', '', () => openVehicle(v.id)), act('Eliminar', 'trash', 'delete', () => deleteVehicle(v.id)));
+    return item;
+  }));
+  const copies = readCopies();
+  $('copies').replaceChildren(...(copies.length ? copies.map((c, i) => {
+    const li = el('li', 'copy'), d = el('div');
+    d.append(el('b', '', c.motivo), el('div', 'muted small-text', `${whenFmt.format(new Date(c.fecha))} · ${plural(c.estado.loads.length, 'carga', 'cargas')}`));
+    const b = button('Restaurar', 'text', () => restoreCopy(c)); b.setAttribute('aria-label', `Restaurar la copia: ${c.motivo}, ${whenFmt.format(new Date(c.fecha))}`);
+    li.append(d, b); return li;
+  }) : [(() => { const li = el('li', 'copy muted small-text'); li.append('Todavía no hay copias.'); return li; })()]));
+}
+/* Descargar un archivo no prueba que Android lo importó: se dice así y se puede repetir o revertir. */
+function exportNotice(e) {
+  const loads = state.loads.filter(l => e.ids.includes(l.id) && l.estado === 'exportada');
+  if (!loads.length) return null;
+  const n = el('div', 'notice'), d = el('div'), a = el('div', 'actions');
+  d.append(el('strong', '', `${plural(loads.length, 'carga exportada', 'cargas exportadas')}, sin confirmar`), el('div', '', `${e.archivo} · ${whenFmt.format(new Date(e.fecha))}. Se inició la descarga, pero la web no puede saber si la app Android la importó.`));
+  const change = fn => commit(s => { const x = exportsOf(s).find(y => y.fecha === e.fecha && y.archivo === e.archivo); if (x) fn(x, s); });
+  a.append(button('Ya las importé', 'outlined', () => { if (change(x => { x.confirmada = true; })) snack('Exportación confirmada.'); }),
+    button('Descargar otra vez', 'outlined', () => { if (downloadCsv(loads)) snack(`Descarga iniciada de nuevo: ${plural(loads.length, 'carga', 'cargas')}.`); }),
+    button('Volver a pendientes', 'outlined', () => { if (change((x, s) => { x.confirmada = true; for (const l of s.loads) if (x.ids.includes(l.id) && l.estado === 'exportada') l.estado = 'pendiente'; })) snack(`${plural(loads.length, 'carga volvió', 'cargas volvieron')} a pendientes.`); }));
+  d.append(a); n.append(icon('info'), d);
+  return n;
 }
 
 /* ===== Mensajes y confirmación ===== */
 let snackTimer;
-function snack(text) {
+function snack(text, action) {
   clearTimeout(snackTimer);
-  $('snack').textContent = text;
-  snackTimer = setTimeout(() => { $('snack').textContent = ''; }, Math.max(4000, text.length * 70));
+  const n = el('div', 'snack'); n.append(el('span', '', text));
+  if (action) { const b = el('button', '', action[0]); b.type = 'button'; b.addEventListener('click', () => { $('snackHost').replaceChildren(); action[1](); }); n.append(b); }
+  $('snackHost').replaceChildren(n);
+  snackTimer = setTimeout(() => $('snackHost').replaceChildren(), Math.max(action ? 8000 : 4000, text.length * 70));
 }
 let answer = null;
-function ask({ title, text, yes, danger }) {
+/* Devuelve true, 'alt' o false. */
+function ask({ title, text, yes, danger, alt, no = 'Cancelar' }) {
   $('confirmTitle').textContent = title;
   $('confirmText').textContent = text;
   $('confirmYes').textContent = yes;
   $('confirmYes').className = 'btn ' + (danger ? 'danger' : 'filled');
+  $('confirmAlt').hidden = !alt; $('confirmAlt').textContent = alt || ''; $('confirmNo').textContent = no;
   $('confirmDialog').showModal();
   $('confirmNo').focus();
   return new Promise(resolve => { answer = resolve; });
@@ -785,8 +1106,9 @@ function reply(value) {
   if (done) done(value);
 }
 $('confirmYes').addEventListener('click', () => reply(true));
+$('confirmAlt').addEventListener('click', () => reply('alt'));
 $('confirmNo').addEventListener('click', () => reply(false));
-$('confirmDialog').addEventListener('close', () => reply(false));
+$('confirmDialog').addEventListener('close', () => { if (!$('confirmDialog').open) reply(false); });
 
 function setError(id, message) {
   const input = $(id);
@@ -794,6 +1116,26 @@ function setError(id, message) {
   if (message) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
   input.closest('.field').classList.toggle('bad', Boolean(message));
 }
+/* Tocar fuera o presionar Escape cierra la hoja; los formularios con cambios preguntan antes. */
+async function closeDialog(d) {
+  if ($('confirmDialog').open || saving) return;
+  if (d.id === 'loadDialog' && formState() !== opened || d.id === 'vehicleDialog' && vehicleState() !== openedVehicle) {
+    if (!await ask({ title: '¿Descartar los cambios?', text: 'Se perderá lo que escribiste.', yes: 'Descartar', danger: true, no: 'Seguir editando' })) return;
+  }
+  d.close();
+}
+document.querySelectorAll('dialog.sheet').forEach(d => {
+  let outside = false;
+  d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); closeDialog(d); } });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeDialog(d); } });
+  d.addEventListener('pointerdown', e => { outside = e.target === d; });
+  d.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { closeDialog(d); return; }
+    if (e.target !== d || !outside) return;
+    const r = d.getBoundingClientRect();
+    if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) closeDialog(d);
+  });
+});
 
 /* ===== Formulario de carga ===== */
 const FIELDS = ['vehiculo', 'fecha', 'odo', 'litros', 'precio', 'total'];
@@ -801,6 +1143,9 @@ const AMOUNTS = ['litros', 'precio', 'total'];
 let editingId = null;
 let calculated = null;
 let session = null;
+let opened = '';
+let saving = false;
+const formState = () => JSON.stringify([...FIELDS.map(n => $('f-' + n).value), $('f-nota').value, $('loadForm').elements.tipo.value]);
 
 function markCalculated(name) {
   calculated = name;
@@ -822,6 +1167,7 @@ function openLoad(id) {
   $('f-fecha').value = load ? load.fecha : today();
   $('f-odo').value = load ? load.odo : '';
   for (const n of AMOUNTS) $('f-' + n).value = load ? load[n] : '';
+  $('f-nota').value = load && load.nota || '';
   $('loadForm').elements.tipo.value = load && !load.lleno ? '0' : '1';
   for (const n of FIELDS) setError('f-' + n, '');
   $('loadError').textContent = '';
@@ -833,9 +1179,20 @@ function openLoad(id) {
   const note = load && notes[load.estado];
   $('loadNotice').hidden = !note;
   $('loadNoticeText').textContent = note || '';
+  hints();
+  opened = formState();
   $('loadDialog').showModal();
   document.querySelector('#loadDialog .body').scrollTop = 0;
   $(load ? 'loadClose' : 'f-odo').focus();
+}
+/* Referencias mientras se escribe: carga anterior, distancia, último precio y capacidad del tanque. */
+function hints() {
+  const v = Number($('f-vehiculo').value), fecha = $('f-fecha').value, raw = $('f-odo').value.trim();
+  const prev = validDate(fecha) ? neighbors(v, fecha, editingId).prev : null, odo = /^\d+$/.test(raw) ? Number(raw) : null;
+  $('h-odo').textContent = prev ? `Anterior: ${fmtInt.format(prev.odo)} km (${shortDay(prev.fecha)})` + (odo !== null && odo >= prev.odo ? ` · +${fmtInt.format(odo - prev.odo)} km` : '') : engine(v).loads.length ? '' : 'Será la primera carga de este vehículo.';
+  $('h-precio').textContent = prev ? `Anterior: ${money(Number(prev.precio))}` : '';
+  const tank = Number((vehicleById(v)?.meta || {}).tanque), litros = amount('litros');
+  $('h-litros').textContent = tank && litros > tank ? `Más que el tanque (${fmtFlex.format(tank)} L)` : '';
 }
 
 /* Cálculo automático. Qué campo se calcula se decide con los valores que había al empezar a
@@ -925,61 +1282,88 @@ function validateLoad() {
   }
   return { errors, data: { v, fecha, odo, ...amounts, lleno: $('loadForm').elements.tipo.value === '1' } };
 }
-$('loadForm').addEventListener('submit', event => {
+$('loadForm').addEventListener('submit', async event => {
   event.preventDefault();
+  if (saving || !$('loadDialog').open) return;
   $('loadError').textContent = '';
   const { errors, data } = validateLoad();
   for (const n of FIELDS) setError('f-' + n, errors[n]);
-  const first = FIELDS.find(n => errors[n]);
+  const first = ['vehiculo', 'odo', 'fecha', 'litros', 'precio', 'total'].find(n => errors[n]);
   if (first) { $('f-' + first).focus(); return; }
-
-  let message = 'Carga guardada.';
-  const ok = commit(s => {
-    if (editingId === null) {
-      s.loads.push({ id: s.next++, ...data, estado: 'pendiente' });
-      return;
+  const nota = $('f-nota').value.trim(), id = editingId;
+  saving = true;
+  $('loadSave').disabled = true;
+  try {
+    if (state.loads.some(l => l.id !== id && l.v === data.v && l.fecha === data.fecha && l.odo === data.odo)) {
+      if (!await ask({ title: 'Ya hay una carga igual', text: 'Tiene el mismo vehículo, fecha y odómetro. Si guardas las dos, una importación futura solo reconocerá una.', yes: 'Guardar de todos modos', no: 'Revisar' })) return;
     }
-    const load = s.loads.find(l => l.id === editingId);
-    if (!load) { message = 'Esa carga ya no existe; se eliminó en otra pestaña.'; return; }
-    const changed = Object.keys(data).some(k => load[k] !== data[k]);
-    if (!changed) { message = 'No hubo cambios.'; return; }
-    Object.assign(load, data);
-    if (load.estado === 'exportada') {
-      load.estado = 'pendiente';
-      message = 'Carga guardada y pendiente de exportar otra vez. La app podría importarla como una carga adicional.';
-    }
-  });
-  if (!ok) { $('loadError').textContent = 'No se pudo guardar: el almacenamiento está lleno, bloqueado o dañado.'; return; }
-  $('loadDialog').close();
-  snack(message);
+    let message = '', saved = null;
+    const ok = commit(s => {
+      if (id === null) {
+        saved = { id: s.next++, ...data, estado: 'pendiente' };
+        if (nota) saved.nota = nota;
+        s.loads.push(saved);
+        s.active = data.v;
+        return;
+      }
+      const load = s.loads.find(l => l.id === id);
+      if (!load) { message = 'Esa carga ya no existe; se eliminó en otra pestaña.'; return; }
+      const changed = Object.keys(data).some(k => load[k] !== data[k]);
+      if (!changed && (load.nota || '') === nota) { message = 'No hubo cambios.'; return; }
+      Object.assign(load, data);
+      if (nota) load.nota = nota; else delete load.nota;
+      message = 'Carga guardada.';
+      /* La nota no viaja en el CSV: cambiar solo la nota no obliga a exportar de nuevo. */
+      if (changed && load.estado === 'exportada') {
+        load.estado = 'pendiente';
+        message = 'Carga guardada y pendiente de exportar otra vez. La app podría importarla como una carga adicional.';
+      }
+    }, id === null ? null : 'Antes de editar una carga');
+    if (!ok) { $('loadError').textContent = 'No se pudo guardar: el almacenamiento está lleno, bloqueado o dañado.'; return; }
+    $('loadDialog').close();
+    if (saved) {
+      const p = engine(saved.v).byEnd.get(saved.id);
+      snack(`Guardada: ${fmtFlex.format(Number(saved.litros))} L · ${money(Number(saved.total))}\n` + (p ? `${fmt2.format(p.rendimiento)} km/L en ${fmtInt.format(p.distancia)} km` : saved.lleno ? 'El próximo tanque lleno dará el rendimiento.' : 'Se sumará al próximo tanque lleno.'));
+    } else snack(message, message.startsWith('Carga guardada') ? undoAction() : null);
+  } finally { saving = false; $('loadSave').disabled = false; }
 });
-$('loadClose').addEventListener('click', () => $('loadDialog').close());
+$('loadClose').addEventListener('click', () => closeDialog($('loadDialog')));
+for (const n of ['vehiculo', 'fecha', 'odo', 'litros', 'precio', 'total']) $('f-' + n).addEventListener('input', hints);
 
 async function deleteLoad(id) {
   const l = state.loads.find(x => x.id === id);
-  if (!l) return;
+  if (!l) return false;
   const extra = l.estado === 'pendiente' ? '' : ' Solo se elimina aquí, no en la app Android.';
   const yes = await ask({
     title: '¿Eliminar esta carga?',
-    text: `${vehicleById(l.v).name}, ${showDate(l.fecha)}, ${fmtInt.format(l.odo)} km. No se puede deshacer.${extra}`,
+    text: `${vehicleById(l.v).name}, ${showDate(l.fecha)}, ${fmtInt.format(l.odo)} km.${extra}`,
     yes: 'Eliminar', danger: true
   });
-  if (yes && commit(s => { s.loads = s.loads.filter(x => x.id !== id); })) snack('Carga eliminada.');
+  if (!yes || !commit(s => { s.loads = s.loads.filter(x => x.id !== id); }, 'Antes de eliminar una carga')) return false;
+  snack('Carga eliminada.', undoAction());
+  return true;
 }
 
 /* ===== Vehículos ===== */
 let editingVehicle = null;
+let openedVehicle = '';
 const NEWLINE = /[\r\n\u2028\u2029]/;
+const META = ['marca', 'modelo', 'anio', 'tanque', 'combustible'];
+const vehicleState = () => JSON.stringify([$('vehicleName').value, ...META.map(k => $('m-' + k).value)]);
 
 function openVehicle(id) {
   editingVehicle = id;
-  $('vehicleTitle').textContent = id === null ? 'Agregar vehículo' : 'Editar vehículo';
-  $('vehicleName').value = id === null ? '' : vehicleById(id).name;
-  setError('vehicleName', '');
+  const v = id === null ? null : vehicleById(id), meta = v && v.meta || {};
+  $('vehicleTitle').textContent = v ? 'Editar vehículo' : 'Agregar vehículo';
+  $('vehicleName').value = v ? v.name : '';
+  for (const k of META) $('m-' + k).value = meta[k] || '';
+  $('vehicleMore').open = META.some(k => meta[k]);
+  for (const k of ['vehicleName', 'm-anio', 'm-tanque']) setError(k, '');
+  openedVehicle = vehicleState();
   $('vehicleDialog').showModal();
   $('vehicleName').focus();
 }
-$('vehicleName').addEventListener('input', () => setError('vehicleName', ''));
+for (const k of ['vehicleName', 'm-anio', 'm-tanque']) $(k).addEventListener('input', () => setError(k, ''));
 /* El navegador quita los saltos de línea al pegar; se revisan antes para poder rechazarlos. */
 $('vehicleName').addEventListener('paste', event => {
   const text = event.clipboardData ? event.clipboardData.getData('text') : '';
@@ -991,23 +1375,32 @@ $('vehicleName').addEventListener('paste', event => {
 $('vehicleForm').addEventListener('submit', event => {
   event.preventDefault();
   const name = $('vehicleName').value.trim();
-  const id = editingVehicle;
+  const id = editingVehicle, meta = {};
+  for (const k of META) { const x = $('m-' + k).value.trim(); if (x) meta[k] = x; }
+  const year = Number(meta.anio), tank = meta.tanque && parseDecimal(meta.tanque, true);
+  setError('m-anio', meta.anio && !(/^\d{4}$/.test(meta.anio) && year >= 1900 && year <= new Date().getFullYear() + 1) ? 'Año no válido.' : '');
+  setError('m-tanque', meta.tanque && !(Number(tank) > 0) ? 'Número no válido.' : '');
+  if ($('e-m-anio').textContent || $('e-m-tanque').textContent) { $('vehicleMore').open = true; return; }
+  if (tank) meta.tanque = tank;
   let error = '';
   if (!name) error = 'Escribe un nombre.';
   else if (NEWLINE.test(name)) error = 'El nombre no puede tener saltos de línea.';
   else {
     const ok = commit(s => {
       if (s.vehicles.some(v => v.id !== id && nameKey(v.name) === nameKey(name))) { error = 'Ya existe un vehículo con ese nombre.'; return; }
-      if (id === null) s.vehicles.push({ id: s.next++, name });
-      else { const v = s.vehicles.find(x => x.id === id); if (v) v.name = name; }
-    });
+      const v = id === null ? { id: s.next++ } : s.vehicles.find(x => x.id === id);
+      if (!v) return;
+      v.name = name;
+      if (Object.keys(meta).length) v.meta = meta; else delete v.meta;
+      if (id === null) s.vehicles.push(v);
+    }, id === null ? null : 'Antes de editar un vehículo');
     if (!ok) error = 'No se pudo guardar: el almacenamiento está lleno, bloqueado o dañado.';
   }
   if (error) { setError('vehicleName', error); $('vehicleName').focus(); return; }
   $('vehicleDialog').close();
   snack(id === null ? 'Vehículo agregado.' : 'Vehículo actualizado.');
 });
-$('vehicleCancel').addEventListener('click', () => $('vehicleDialog').close());
+$('vehicleCancel').addEventListener('click', () => closeDialog($('vehicleDialog')));
 
 async function deleteVehicle(id) {
   const v = vehicleById(id);
@@ -1020,9 +1413,9 @@ async function deleteVehicle(id) {
   const ok = commit(s => {
     count = blocked(s);
     if (!count) s.vehicles = s.vehicles.filter(x => x.id !== id);
-  });
+  }, 'Antes de eliminar un vehículo');
   if (!ok) return;
-  if (count) refuse(count); else snack('Vehículo eliminado.');
+  if (count) refuse(count); else snack('Vehículo eliminado.', undoAction());
 }
 
 /* ===== CSV ===== */
@@ -1095,8 +1488,9 @@ function downloadCsv(loads) {
   const d = new Date();
   const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
   try {
-    download(toCsv(loads), `danofuel_cargas_${stamp}.csv`, 'text/csv;charset=utf-8');
-    return true;
+    const name = `danofuel_cargas_${stamp}.csv`;
+    download(toCsv(loads), name, 'text/csv;charset=utf-8');
+    return name;
   } catch (e) {
     snack('No se pudo iniciar la descarga.');
     return false;
@@ -1106,10 +1500,14 @@ $('exportNew').addEventListener('click', () => {
   if (!damagedRaw && readStorage()) render();
   const loads = state.loads.filter(l => l.estado === 'pendiente');
   if (!loads.length) { snack('No hay cargas nuevas para exportar.'); return; }
-  if (!downloadCsv(loads)) return;
+  const archivo = downloadCsv(loads);
+  if (!archivo) return;
   const ids = new Set(loads.map(l => l.id));
-  if (commit(s => { for (const l of s.loads) if (ids.has(l.id)) l.estado = 'exportada'; })) {
-    snack(`Descarga iniciada: ${plural(loads.length, 'carga nueva', 'cargas nuevas')}.`);
+  if (commit(s => {
+    for (const l of s.loads) if (ids.has(l.id)) l.estado = 'exportada';
+    s.exportaciones = [...exportsOf(s), { fecha: new Date().toISOString(), archivo, ids: [...ids], confirmada: false }].slice(-20);
+  })) {
+    snack(`Descarga iniciada: ${plural(loads.length, 'carga nueva', 'cargas nuevas')}. Impórtala en Android y confírmala aquí.`);
   } else {
     snack('El archivo se descargó, pero no se pudieron marcar las cargas como exportadas.');
   }
@@ -1117,15 +1515,16 @@ $('exportNew').addEventListener('click', () => {
 $('exportAll').addEventListener('click', async () => {
   if (!state.loads.length) { snack('No hay cargas para exportar.'); return; }
   const yes = await ask({
-    title: 'Exportar todo',
-    text: `Se descargará un respaldo con ${plural(state.loads.length, 'carga', 'cargas')}. Si lo importas en la app Android, puede duplicar cargas que ya estaban en ella. Las cargas pendientes seguirán pendientes.`,
-    yes: 'Exportar respaldo'
+    title: 'Exportar todo en CSV',
+    text: `Se descargarán ${plural(state.loads.length, 'carga', 'cargas')}. Si importas el archivo en la app Android, puede duplicar cargas que ya estaban en ella. Las cargas pendientes seguirán pendientes.`,
+    yes: 'Exportar todo'
   });
-  if (yes && downloadCsv(state.loads)) snack('Descarga del respaldo iniciada.');
+  if (yes && downloadCsv(state.loads)) snack(`Descarga iniciada: ${plural(state.loads.length, 'carga', 'cargas')}.`);
 });
 
 function importCsv(text) {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  if (!text.trim()) return { fatal: 'El archivo está vacío.' };
   const header = parseLine(lines[0]);
   if (!header || header.join(',').trim() !== HEADER) return { fatal: `El encabezado no es válido. La primera línea debe ser: ${HEADER}` };
   const result = { added: 0, duplicates: [], invalid: [], vehicles: 0, disorder: 0 };
@@ -1156,7 +1555,7 @@ function importCsv(text) {
       touched.add(v);
       result.added++;
     }
-  });
+  }, 'Antes de importar un CSV');
   if (!ok) return { fatal: 'No se importó nada porque no se pudieron guardar los datos.' };
   for (const v of touched) loadsOf(v).forEach((l, i, all) => { if (i && l.odo < all[i - 1].odo) result.disorder++; });
   return result;
@@ -1170,9 +1569,10 @@ function showImport(r) {
     return;
   }
   const body = el('div');
-  body.append(el('strong', '', 'Importación terminada'));
+  body.append(el('strong', '', r.added ? 'Importación terminada' : 'No se agregó ninguna carga'));
   const list = el('ul');
   const add = text => list.append(el('li', '', text));
+  add(`Registros encontrados: ${r.added + r.duplicates.length + r.invalid.length}`);
   add(`Importadas: ${r.added}`);
   add(`Duplicadas: ${r.duplicates.length}` + (r.duplicates.length ? ` (${r.duplicates.length === 1 ? 'línea' : 'líneas'} ${r.duplicates.join(', ')})` : ''));
   add(`Inválidas: ${r.invalid.length}`);
@@ -1180,9 +1580,10 @@ function showImport(r) {
   if (r.vehicles) add(`Vehículos creados: ${r.vehicles}`);
   body.append(list);
   if (r.disorder) body.append(el('p', '', `Atención: ${plural(r.disorder, 'carga tiene', 'cargas tienen')} un odómetro menor que el de la carga anterior. Revísalas en Historial.`));
-  const notice = el('div', 'notice');
-  notice.append(icon('check'), body);
+  const notice = el('div', r.invalid.length || r.disorder ? 'notice' : 'notice ok');
+  notice.append(icon(r.added ? 'check' : 'info'), body);
   box.replaceChildren(notice);
+  if (r.added) snack(`${plural(r.added, 'carga importada', 'cargas importadas')}.`, undoAction());
 }
 $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', async () => {
@@ -1205,19 +1606,95 @@ $('importFile').addEventListener('change', async () => {
   showImport(result);
 });
 
+/* ===== Respaldo JSON ===== */
+const stampNow = () => { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; };
+$('backupBtn').addEventListener('click', () => {
+  if (!state.vehicles.length) { snack('Todavía no hay datos que respaldar.'); return; }
+  try {
+    download(JSON.stringify({ formato: 'danofuel-respaldo', version: 1, creado: new Date().toISOString(), datos: state }, null, 1), `danofuel_respaldo_${stampNow()}.json`, 'application/json');
+    snack(`Descarga del respaldo iniciada: ${plural(state.loads.length, 'carga', 'cargas')}.`);
+  } catch (e) { snack('No se pudo iniciar la descarga.'); }
+});
+/* Un respaldo se acepta completo o se rechaza completo. Solo se copian los campos conocidos. */
+function readBackup(text) {
+  const raw = JSON.parse(text);
+  if (!raw || raw.formato !== 'danofuel-respaldo') throw new Error('El archivo no es un respaldo de DanoFuel.');
+  if (raw.version !== 1) throw new Error('El respaldo es de una versión más nueva de DanoFuel.');
+  let d;
+  try { d = checkState(JSON.parse(JSON.stringify(raw.datos))); } catch (e) { throw new Error('El respaldo está incompleto o dañado. No se cambió nada.'); }
+  const bad = () => { throw new Error('El respaldo tiene registros no válidos. No se cambió nada.'); };
+  const ids = [...d.vehicles, ...d.loads].map(x => x.id), names = d.vehicles.map(v => nameKey(v.name));
+  if (new Set(ids).size !== ids.length || new Set(names).size !== names.length || names.some(n => !n) || d.vehicles.some(v => NEWLINE.test(v.name))) bad();
+  for (const l of d.loads) if (l.odo < 0 || l.odo > MAX_ODO || l.fecha < '2000-01-01' || [l.litros, l.precio, l.total].some(x => parseDecimal(x, false) !== x)) bad();
+  const text300 = x => typeof x === 'string' ? x.slice(0, 300) : '';
+  return {
+    version: 1, next: Math.max(d.next, 0, ...ids.map(i => i + 1)), active: d.active,
+    vehicles: d.vehicles.map(v => { const out = { id: v.id, name: v.name.trim() }, m = {}; for (const k of META) if (v.meta && text300(v.meta[k])) m[k] = text300(v.meta[k]); if (Object.keys(m).length) out.meta = m; return out; }),
+    loads: d.loads.map(({ id, v, fecha, odo, litros, precio, total, lleno, estado, nota }) => ({ id, v, fecha, odo, litros, precio, total, lleno, estado, ...(text300(nota) && { nota: text300(nota) }) })),
+    exportaciones: exportsOf(d).filter(e => e && typeof e.fecha === 'string' && !isNaN(Date.parse(e.fecha)) && typeof e.archivo === 'string' && Array.isArray(e.ids)).map(e => ({ fecha: e.fecha, archivo: e.archivo, ids: e.ids.filter(Number.isInteger), confirmada: !!e.confirmada }))
+  };
+}
+$('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+$('restoreFile').addEventListener('change', async () => {
+  const file = $('restoreFile').files[0];
+  if (!file) return;
+  $('restoreResult').replaceChildren();
+  const tell = (cls, ic, text) => { const n = el('div', 'notice ' + cls); n.append(icon(ic), el('div', '', text)); $('restoreResult').replaceChildren(n); };
+  let b;
+  try { b = readBackup(await file.text()); }
+  catch (e) { tell('error', 'warn', e instanceof SyntaxError ? 'El archivo no es un respaldo de DanoFuel.' : e.message); return; }
+  finally { $('restoreFile').value = ''; }
+  const how = await ask({ title: '¿Restaurar este respaldo?', text: `Tiene ${plural(b.vehicles.length, 'vehículo', 'vehículos')} y ${plural(b.loads.length, 'carga', 'cargas')}. Ahora tienes ${plural(state.loads.length, 'carga', 'cargas')}.\n\nAgregar conserva lo que tienes y suma lo que falta. Reemplazar deja solo lo del respaldo. Antes se guarda una copia automática.`, yes: 'Agregar lo que falta', alt: 'Reemplazar todo' });
+  if (!how) return;
+  let added = 0;
+  const ok = commit(s => {
+    if (how === 'alt') { for (const k of Object.keys(s)) delete s[k]; Object.assign(s, b); return; }
+    const map = new Map(), seen = new Set(s.loads.map(l => `${l.v}|${l.fecha}|${l.odo}`));
+    for (const v of b.vehicles) {
+      let mine = s.vehicles.find(x => nameKey(x.name) === nameKey(v.name));
+      if (!mine) { mine = { ...v, id: s.next++ }; s.vehicles.push(mine); }
+      map.set(v.id, mine.id);
+    }
+    for (const l of [...b.loads].sort(byAge)) {
+      const v = map.get(l.v), key = `${v}|${l.fecha}|${l.odo}`;
+      if (seen.has(key)) continue;
+      seen.add(key); s.loads.push({ ...l, id: s.next++, v }); added++;
+    }
+  }, 'Antes de restaurar un respaldo', true);
+  if (!ok) { tell('error', 'warn', 'No se restauró nada: no se pudo guardar la copia de seguridad o los datos.'); return; }
+  tell('ok', 'check', how === 'alt' ? `Respaldo restaurado: ${plural(b.loads.length, 'carga', 'cargas')}.` : `Se agregaron ${plural(added, 'carga', 'cargas')}. Las demás ya estaban.`);
+  snack('Respaldo restaurado.', undoAction());
+});
+
 /* ===== Eventos generales ===== */
 document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
 $('fab').addEventListener('click', () => openLoad(null));
-$('homeLoad').addEventListener('click', () => openLoad(null));
 $('homeAddVehicle').addEventListener('click', () => openVehicle(null));
 $('addVehicle').addEventListener('click', () => openVehicle(null));
-$('activeVehicle').addEventListener('change', event => {
+document.querySelectorAll('.active-select').forEach(x => x.addEventListener('change', event => {
   const id = Number(event.target.value);
-  if (!commit(s => { s.active = id; })) renderHome();
+  if (!commit(s => { s.active = id; })) render();
+}));
+$('range').addEventListener('change', event => { range = Number(event.target.value); renderAnalysis(); });
+$('search').addEventListener('input', event => { filters.text = event.target.value; shown = PAGE; renderHistory(); });
+$('filterBtn').addEventListener('click', () => $('filterDialog').showModal());
+$('filterReset').addEventListener('click', () => { resetFilters(); $('filterDialog').close(); });
+$('clearFilters').addEventListener('click', resetFilters);
+$('more').addEventListener('click', () => { shown += PAGE; renderHistory(); });
+$('filterDialog').addEventListener('change', () => {
+  filters.vehicle = $('filterVehicle').value;
+  filters.type = document.querySelector('[name=ftipo]:checked').value; filters.order = document.querySelector('[name=forden]:checked').value;
+  filters.from = $('filterFrom').value; filters.to = $('filterTo').value;
+  $('filterError').textContent = filters.from && filters.to && filters.from > filters.to ? 'La fecha inicial es posterior a la final.' : '';
+  shown = PAGE; renderHistory();
 });
-$('filterVehicle').addEventListener('change', event => { filter = event.target.value; renderHistory(); });
 $('rawDownload').addEventListener('click', () => {
   if (damagedRaw !== null) download(damagedRaw, 'danofuel_datos_danados.json', 'application/json');
+});
+$('rawRestore').addEventListener('click', async () => {
+  const c = readCopies()[0];
+  if (!c || !await ask({ title: '¿Usar la última copia automática?', text: `${whenFmt.format(new Date(c.fecha))}, con ${plural(c.estado.loads.length, 'carga', 'cargas')}. Sustituye los datos dañados; descárgalos antes si quieres conservarlos.`, yes: 'Usar esta copia', danger: true })) return;
+  if (writeStorage(c.estado)) { state = c.estado; damagedRaw = null; hideBanner(); render(); }
 });
 $('rawReset').addEventListener('click', async () => {
   const yes = await ask({ title: '¿Empezar de cero?', text: 'Se borrarán los datos dañados de este navegador. No se puede deshacer.', yes: 'Borrar y empezar', danger: true });
@@ -1229,7 +1706,16 @@ window.addEventListener('storage', event => {
   if (event.key === KEY && event.newValue !== null && readStorage()) { hideBanner(); render(); }
 });
 /* Al volver a la app puede haber cambiado el día o el mes. */
-document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHome(); });
+let lastDay = today();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && lastDay !== today()) { lastDay = today(); render(); } });
+let lastWidth = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; if (view === 'analisis') renderAnalysis(); } });
+/* Mantiene las hojas por encima del teclado. */
+if (window.visualViewport) {
+  const fit = () => { const v = window.visualViewport, kb = v.scale > 1.01 ? 0 : Math.max(0, window.innerHeight - v.height - v.offsetTop); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); };
+  window.visualViewport.addEventListener('resize', fit);
+  window.visualViewport.addEventListener('scroll', fit);
+}
 
 readStorage();
 render();
